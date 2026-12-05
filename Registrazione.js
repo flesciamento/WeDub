@@ -2333,7 +2333,7 @@ function SostituisciRegistrazione(datiAudioDaSostituire, PercorsoRegistrazione) 
         (Contenuto) => {
             audioContext.decodeAudioData(Contenuto).then(async function (buffer) {
                 console.log(buffer);
-                buffer = EffettuaTrattamentoAudio(buffer, sampleRate);
+                buffer = EffettuaTrattamentoAudio(buffer, buffer.sampleRate);
                 const FileFlac = await audioBufferToFlac(buffer, buffer.sampleRate, {bitDepth: 16});
                 console.log("Creato file flac", FileFlac);
                 const OndaSonora = await CreaOndaSonoraPNG(buffer);
