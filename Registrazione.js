@@ -2329,7 +2329,7 @@ function RiattivaInterfacciaDopoRegistrazione() {
 /*********************/
 
 function SostituisciRegistrazione(datiAudioDaSostituire, PercorsoRegistrazione) {
-    CaricaAudio(0, {Registrazione: PercorsoRegistrazione}, 'arrayBuffer',
+    CaricaAudio(0, {Registrazione: PercorsoRegistrazione}, 'arraybuffer',
         (Contenuto) => {
             audioContext.decodeAudioData(Contenuto).then(async function (buffer) {
                 const FileFlac = await audioBufferToFlac(buffer, buffer.sampleRate, {bitDepth: 16});
