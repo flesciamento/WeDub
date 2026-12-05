@@ -2332,8 +2332,11 @@ function SostituisciRegistrazione(datiAudioDaSostituire, PercorsoRegistrazione) 
     CaricaAudio(0, {Registrazione: PercorsoRegistrazione}, 'arraybuffer',
         (Contenuto) => {
             audioContext.decodeAudioData(Contenuto).then(async function (buffer) {
+                console.log(buffer);
                 const FileFlac = await audioBufferToFlac(buffer, buffer.sampleRate, {bitDepth: 16});
+                console.log("Creato file flac", FileFlac);
                 const OndaSonora = await CreaOndaSonoraPNG(buffer);
+                console.log("Creata onda sonora", OndaSonora);
                 AJAX("SostituisciClip.php", CreaParametri({N: datiAudioDaSostituire.NumeroUnivoco, Registrazione: new File(FileFlac, "RegistrazioneInviata"), OndaSonora: new File([OndaSonora], "OndaSonora"), Formato: "flac"}), () => {AggiornaClip();}, "", "", true, true);
             }).catch(err => console.log(err));
         }
