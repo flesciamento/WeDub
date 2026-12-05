@@ -2329,7 +2329,7 @@ function RiattivaInterfacciaDopoRegistrazione() {
 /*********************/
 
 function SostituisciRegistrazione(datiAudioDaSostituire, PercorsoRegistrazione) {
-    AJAX("SostituisciClip.php", "N=" + datiAudioDaSostituire.NumeroUnivoco + "&R=" + encodeURIComponent(PercorsoRegistrazione), "", "", "", true);
+    AJAX("SostituisciClip.php", "N=" + datiAudioDaSostituire.NumeroUnivoco + "&R=" + encodeURIComponent(PercorsoRegistrazione), () => {AggiornaClip();}, "", "", true);
 }
 
 function PlayPausa() {
