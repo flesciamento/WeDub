@@ -2329,7 +2329,15 @@ function RiattivaInterfacciaDopoRegistrazione() {
 /*********************/
 
 function SostituisciRegistrazione(datiAudioDaSostituire, PercorsoRegistrazione) {
-    AJAX("SostituisciClip.php", "N=" + datiAudioDaSostituire.NumeroUnivoco + "&R=" + encodeURIComponent(PercorsoRegistrazione), () => {AggiornaClip();}, "", "", true);
+    CaricaAudio(0, {Registrazione: PercorsoRegistrazione}, 'arrayBuffer',
+        (Contenuto) => {
+            audioContext.decodeAudioData(Contenuto).then(async function (buffer) {
+                const FileFlac = await audioBufferToFlac(buffer, buffer.sampleRate, {bitDepth: 16});
+                const OndaSonora = await CreaOndaSonoraPNG(buffer);
+                AJAX("SostituisciClip.php", CreaParametri({N: datiAudioDaSostituire.NumeroUnivoco, Registrazione: new File(FileFlac, "RegistrazioneInviata"), OndaSonora: new File([OndaSonora], "OndaSonora"), Formato: "flac"}), () => {AggiornaClip();}, "", "", true, true);
+            }).catch(err => console.log(err));
+        }
+    );
 }
 
 function PlayPausa() {
