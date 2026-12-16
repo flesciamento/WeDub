@@ -364,8 +364,8 @@ function CatenaOttimizzazioneAudio(ctx, Numero) {
         NodoCorrente = makeup;
     }
 
-    /* Safety Limiter (-1 dBFS) + soft-clip di sicurezza (il DynamicsCompressor non è un vero brickwall:
-       nei test i picchi arrivavano a 1.07 anche con soglia a -1 dB) */
+    /* Safety Limiter (-1 dBFS) + soft-clip di sicurezza *
+       (il DynamicsCompressor non è un vero brickwall: nei test i picchi arrivavano a 1.07 anche con soglia a -1 dB) */
     if (Limiter) {
         const limiter = ctx.createDynamicsCompressor();
         limiter.threshold.value = -1.0;
