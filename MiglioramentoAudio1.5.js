@@ -128,9 +128,8 @@ function AnalizzaParlato(audioBuffer) {
 
 /*** Costruisce la catena di elaborazione Web Audio (funziona sia in tempo reale che con OfflineAudioContext) ***
  * @param {BaseAudioContext} ctx
- * @param {AudioNode} sourceNode
- * @param {AudioNode} destinationNode
- * @param {Object} params - Oggetto restituito da analyzeSpeech
+ * @param {AudioNode} NodoAudio
+ * @param {Object} parametriAudioAnalizzato - Oggetto restituito da AnalizzaParlato
  * @param {Object} [opz={}] - Oggetto contenente le opzioni
  * @param {Boolean} [opz.Intensita] - Intensità dell'ottimizzazione da 0.0 a 1.0 (default 1.0)
  * @param {Boolean} [opz.HighPassDinamico]
@@ -138,7 +137,7 @@ function AnalizzaParlato(audioBuffer) {
  * @param {Boolean} [opz.CompressoreDinamico]
  * @param {Boolean} [opz.GuadagnoParlato]
  * @param {Boolean} [opz.Limiter] */
-function CatenaOttimizzazioneAudio(ctx, sourceNode, destinationNode, params, opz = {}) {
+function CatenaOttimizzazioneAudio(ctx, NodoAudio, parametriAudioAnalizzato, opz = {}) {
     const {
         Intensita = 1.0,
 	    HighPassDinamico = true,
@@ -147,14 +146,14 @@ function CatenaOttimizzazioneAudio(ctx, sourceNode, destinationNode, params, opz
         GuadagnoParlato = true,
         Limiter = true
     } = opz;
-    let NodoCorrente = sourceNode;
+    let NodoCorrente = NodoAudio;
     const amt = Math.max(0, Math.min(1, Intensita));
 
     /* High-Pass Filter dinamico */
     if (HighPassDinamico) {
         const hpf = ctx.createBiquadFilter();
         hpf.type = 'highpass';
-        hpf.frequency.value = params.hpfFreq;
+        hpf.frequency.value = parametriAudioAnalizzato.hpfFreq;
         hpf.Q.value = 0.707;
         NodoCorrente.connect(hpf);
         NodoCorrente = hpf;
@@ -162,7 +161,7 @@ function CatenaOttimizzazioneAudio(ctx, sourceNode, destinationNode, params, opz
 
     /* Catena Auto-EQ (scalata per intensità) */
     if (Equalizzatore) {
-        for (const band of params.eqSettings) {
+        for (const band of parametriAudioAnalizzato.eqSettings) {
             const filter = ctx.createBiquadFilter();
             filter.type = band.type;
             filter.frequency.value = band.freq;
@@ -176,10 +175,10 @@ function CatenaOttimizzazioneAudio(ctx, sourceNode, destinationNode, params, opz
     /* 3. Compressore dinamico */
     if (CompressoreDinamico) {
         const comp = ctx.createDynamicsCompressor();
-        comp.threshold.value = params.compThreshold;
+        comp.threshold.value = parametriAudioAnalizzato.compThreshold;
         comp.knee.value = 6;
         // Con Intensità = 0 il ratio tende a 1 (nessuna compressione)
-        comp.ratio.value = 1 + (params.compRatio - 1) * amt;
+        comp.ratio.value = 1 + (parametriAudioAnalizzato.compRatio - 1) * amt;
         comp.attack.value = 0.008;
         comp.release.value = 0.12;
         NodoCorrente.connect(comp);
@@ -189,7 +188,7 @@ function CatenaOttimizzazioneAudio(ctx, sourceNode, destinationNode, params, opz
     /* 4. Makeup Gain (target -16 dBFS RMS sul parlato) */
     if (GuadagnoParlato) {
         const targetDb = -16;
-        const rawMakeupDb = Math.max(-6, Math.min(18, targetDb - params.avgSpeechDb));
+        const rawMakeupDb = Math.max(-6, Math.min(18, targetDb - parametriAudioAnalizzato.avgSpeechDb));
         const makeupDb = rawMakeupDb * amt;
         const makeup = ctx.createGain();
         makeup.gain.value = Math.pow(10, makeupDb / 20);
