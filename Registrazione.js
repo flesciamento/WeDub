@@ -3416,6 +3416,13 @@ function VisualizzaEffettiAudio(Numero) {
     if (simbolo) {simbolo.className = "SimboloEffettoELT " + simboloEffettoELT[datiAudio.effetti]; simbolo.style.left = document.getElementById('ELTReg' + datiAudio.numero + "StratoColore").style.left;}
 }
 
+function ScegliNodo(Numero) {
+    const datiAudio = DatiAudioRegistrato[Numero];
+    if (datiAudio.parametriAudioAnalizzato) {
+        return 
+    }
+}
+
 function CreaGuadagnoPrincipale(Numero) {
     GuadagnoPrincipale[Numero] = audioContext.createGain(); GuadagnoPrincipale[Numero].channelCount = 1;
 }
