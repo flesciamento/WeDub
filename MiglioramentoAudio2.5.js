@@ -6,7 +6,7 @@ function AnalizzaParlato(Numero) {
     const fftSize = 2048;
     const hopSize = 1024;
 
-    if (data.length < fftSize) return null;
+    if (data.length < fftSize) return;
 
     // 1. Calcolo RMS per frame e identificazione soglia VAD
     const frames = [];
@@ -28,7 +28,7 @@ function AnalizzaParlato(Numero) {
     const vadThreshold = Math.max(0.004, noiseFloor * 2.5, maxRms * 0.08);
 
     const activeFrames = frames.filter(f => f.rms > vadThreshold);
-    if (activeFrames.length === 0) return null; // Clip silenziosa
+    if (activeFrames.length === 0) return; // Clip silenziosa
 
     // 2. Stima F0 per Passa-Alto dinamico
     const medianF0 = estimateVoiceF0(data, activeFrames, sampleRate);
