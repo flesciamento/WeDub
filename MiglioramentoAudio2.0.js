@@ -203,7 +203,7 @@ function CatenaOttimizzazioneAudio(ctx, Numero, opz = {}) {
     /* 5. Safety Limiter (-1 dBFS) */
     if (Limiter) {
         const limiter = ctx.createDynamicsCompressor();
-        limiter.threshold.value = TrattamentoAudio.Limiter;
+        limiter.threshold.value = TrattamentoClip.Limiter;
         limiter.knee.value = 0;
         limiter.ratio.value = 20;
         limiter.attack.value = 0.001;
