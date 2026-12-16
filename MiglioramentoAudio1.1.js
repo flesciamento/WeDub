@@ -160,7 +160,7 @@ function CatenaOttimizzazioneAudio(ctx, sourceNode, destinationNode, params, opz
         currentNode = hpf;
     }
 
-    /* Catena Auto-EQ (scalata per intensity) */
+    /* Catena Auto-EQ (scalata per Intensità) */
     if (Equalizzatore) {
         for (const band of params.eqSettings) {
             const filter = ctx.createBiquadFilter();
@@ -178,7 +178,7 @@ function CatenaOttimizzazioneAudio(ctx, sourceNode, destinationNode, params, opz
         const comp = ctx.createDynamicsCompressor();
         comp.threshold.value = params.compThreshold;
         comp.knee.value = 6;
-        // Con intensity = 0 il ratio tende a 1 (nessuna compressione)
+        // Con Intensità = 0 il ratio tende a 1 (nessuna compressione)
         comp.ratio.value = 1 + (params.compRatio - 1) * amt;
         comp.attack.value = 0.008;
         comp.release.value = 0.12;
