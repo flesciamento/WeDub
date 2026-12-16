@@ -1,135 +1,134 @@
-/*** Analizza una clip mono e restituisce i parametri ottimali per il parlato ***
- * @param {AudioBuffer} audioBuffer */
-function AnalizzaParlato(audioBuffer) {
-  const data = audioBuffer.getChannelData(0);
-  const sampleRate = audioBuffer.sampleRate;
-  const fftSize = 2048;
-  const hopSize = 1024;
+/*** Analizza una clip mono e memorizza i parametri ottimali per il parlato ***/
+function AnalizzaParlato(Numero) {
+    const datiAudio = DatiAudioRegistrato[Numero], audioBuffer = datiAudio.buffer;
+    const data = audioBuffer.getChannelData(0);
+    const sampleRate = audioBuffer.sampleRate;
+    const fftSize = 2048;
+    const hopSize = 1024;
 
-  if (data.length < fftSize) return null;
+    if (data.length < fftSize) return null;
 
-  // 1. Calcolo RMS per frame e identificazione soglia VAD
-  const frames = [];
-  let maxRms = 0;
-  for (let i = 0; i + fftSize <= data.length; i += hopSize) {
-    let sumSq = 0;
-    for (let j = 0; j < fftSize; j++) {
-      const s = data[i + j];
-      sumSq += s * s;
+    // 1. Calcolo RMS per frame e identificazione soglia VAD
+    const frames = [];
+    let maxRms = 0;
+    for (let i = 0; i + fftSize <= data.length; i += hopSize) {
+        let sumSq = 0;
+        for (let j = 0; j < fftSize; j++) {
+        const s = data[i + j];
+        sumSq += s * s;
+        }
+        const rms = Math.sqrt(sumSq / fftSize);
+        if (rms > maxRms) maxRms = rms;
+        frames.push({ offset: i, rms });
     }
-    const rms = Math.sqrt(sumSq / fftSize);
-    if (rms > maxRms) maxRms = rms;
-    frames.push({ offset: i, rms });
-  }
 
-  // Stima noise floor (15° percentile dei frame) per un VAD adattivo
-  const sortedRms = frames.map(f => f.rms).sort((a, b) => a - b);
-  const noiseFloor = sortedRms[Math.floor(sortedRms.length * 0.15)] || 0;
-  const vadThreshold = Math.max(0.004, noiseFloor * 2.5, maxRms * 0.08);
+    // Stima noise floor (15° percentile dei frame) per un VAD adattivo
+    const sortedRms = frames.map(f => f.rms).sort((a, b) => a - b);
+    const noiseFloor = sortedRms[Math.floor(sortedRms.length * 0.15)] || 0;
+    const vadThreshold = Math.max(0.004, noiseFloor * 2.5, maxRms * 0.08);
 
-  const activeFrames = frames.filter(f => f.rms > vadThreshold);
-  if (activeFrames.length === 0) return null; // Clip silenziosa
+    const activeFrames = frames.filter(f => f.rms > vadThreshold);
+    if (activeFrames.length === 0) return null; // Clip silenziosa
 
-  // 2. Stima F0 per Passa-Alto dinamico
-  const medianF0 = estimateVoiceF0(data, activeFrames, sampleRate);
-  // Taglio al 72% della fondamentale, limitato in un range sicuro [65 Hz, 125 Hz]
-  const hpfFreq = medianF0
-    ? Math.round(Math.max(65, Math.min(125, medianF0 * 0.72)))
-    : 85;
+    // 2. Stima F0 per Passa-Alto dinamico
+    const medianF0 = estimateVoiceF0(data, activeFrames, sampleRate);
+    // Taglio al 72% della fondamentale, limitato in un range sicuro [65 Hz, 125 Hz]
+    const hpfFreq = medianF0
+        ? Math.round(Math.max(65, Math.min(125, medianF0 * 0.72)))
+        : 85;
 
-  // 3. Spettro medio FFT sui soli frame parlati
-  const avgSpectrum = new Float32Array(fftSize >> 1);
-  const hann = createHannWindow(fftSize);
-  const windowed = new Float32Array(fftSize);
+    // 3. Spettro medio FFT sui soli frame parlati
+    const avgSpectrum = new Float32Array(fftSize >> 1);
+    const hann = createHannWindow(fftSize);
+    const windowed = new Float32Array(fftSize);
 
-  for (const frame of activeFrames) {
-    const offset = frame.offset;
-    for (let j = 0; j < fftSize; j++) {
-      windowed[j] = data[offset + j] * hann[j];
+    for (const frame of activeFrames) {
+        const offset = frame.offset;
+        for (let j = 0; j < fftSize; j++) {
+        windowed[j] = data[offset + j] * hann[j];
+        }
+        const magnitudes = computeFFTMagnitude(windowed);
+        for (let k = 0; k < avgSpectrum.length; k++) {
+        avgSpectrum[k] += magnitudes[k];
+        }
     }
-    const magnitudes = computeFFTMagnitude(windowed);
+
     for (let k = 0; k < avgSpectrum.length; k++) {
-      avgSpectrum[k] += magnitudes[k];
-    }
-  }
-
-  for (let k = 0; k < avgSpectrum.length; k++) {
-    avgSpectrum[k] /= activeFrames.length;
-  }
-
-  // 4. Definizione bande EQ e curva target per doppiaggio
-  const bands = [
-    { freq: 120,   min: 90,   max: 170,   targetDb: +1.5, type: 'peaking',   Q: 1.0 },
-    { freq: 250,   min: 170,  max: 380,   targetDb: -1.5, type: 'peaking',   Q: 1.2 },
-    { freq: 500,   min: 380,  max: 800,   targetDb:  0.0, type: 'peaking',   Q: 1.0 },
-    { freq: 1200,  min: 800,  max: 2000,  targetDb:  0.0, type: 'peaking',   Q: 1.0 },
-    { freq: 3000,  min: 2000, max: 4800,  targetDb: +1.5, type: 'peaking',   Q: 1.1 },
-    { freq: 6500,  min: 4800, max: 8500,  targetDb: -2.0, type: 'peaking',   Q: 1.4 },
-    { freq: 10000, min: 8500, max: 16000, targetDb: -3.5, type: 'highshelf', Q: 0.7 }
-  ];
-
-  const binHz = sampleRate / fftSize;
-  const bandDb = bands.map(b => {
-    const startBin = Math.max(1, Math.floor(b.min / binHz));
-    const endBin = Math.min(avgSpectrum.length - 1, Math.ceil(b.max / binHz));
-    let sumSq = 0;
-    for (let k = startBin; k <= endBin; k++) {
-      sumSq += avgSpectrum[k] * avgSpectrum[k];
-    }
-    const rmsBand = Math.sqrt(sumSq / Math.max(1, endBin - startBin + 1));
-    return 20 * Math.log10(rmsBand + 1e-9);
-  });
-
-  // Riferimento centrale (media tra 500Hz e 1200Hz)
-  const refDb = (bandDb[2] + bandDb[3]) / 2;
-
-  // Controllo sibilanti extra (rapporto 6.5kHz vs 3kHz)
-  const sibilanceExcessDb = Math.max(0, (bandDb[5] - bandDb[4]) + 3.0);
-
-  const eqSettings = bands.map((b, idx) => {
-    const relativeDb = bandDb[idx] - refDb;
-    let correction = (b.targetDb - relativeDb) * 0.6;
-
-    // Se la voce è molto sibilante, attenuazione extra sui 6.5 kHz
-    if (b.freq === 6500 && sibilanceExcessDb > 2.0) {
-      correction -= Math.min(2.5, sibilanceExcessDb * 0.4);
+        avgSpectrum[k] /= activeFrames.length;
     }
 
-    // Clamping di sicurezza (evita di alzare troppo le alte se c'è fruscio)
-    const maxBoost = b.freq >= 6000 ? 2.5 : 5.0;
-    correction = Math.max(-5.5, Math.min(maxBoost, correction));
+    // 4. Definizione bande EQ e curva target per doppiaggio
+    const bands = [
+        { freq: 120,   min: 90,   max: 170,   targetDb: +1.5, type: 'peaking',   Q: 1.0 },
+        { freq: 250,   min: 170,  max: 380,   targetDb: -1.5, type: 'peaking',   Q: 1.2 },
+        { freq: 500,   min: 380,  max: 800,   targetDb:  0.0, type: 'peaking',   Q: 1.0 },
+        { freq: 1200,  min: 800,  max: 2000,  targetDb:  0.0, type: 'peaking',   Q: 1.0 },
+        { freq: 3000,  min: 2000, max: 4800,  targetDb: +1.5, type: 'peaking',   Q: 1.1 },
+        { freq: 6500,  min: 4800, max: 8500,  targetDb: -2.0, type: 'peaking',   Q: 1.4 },
+        { freq: 10000, min: 8500, max: 16000, targetDb: -3.5, type: 'highshelf', Q: 0.7 }
+    ];
 
-    return {
-      freq: b.freq,
-      type: b.type,
-      Q: b.Q,
-      gain: Number(correction.toFixed(2))
+    const binHz = sampleRate / fftSize;
+    const bandDb = bands.map(b => {
+        const startBin = Math.max(1, Math.floor(b.min / binHz));
+        const endBin = Math.min(avgSpectrum.length - 1, Math.ceil(b.max / binHz));
+        let sumSq = 0;
+        for (let k = startBin; k <= endBin; k++) {
+        sumSq += avgSpectrum[k] * avgSpectrum[k];
+        }
+        const rmsBand = Math.sqrt(sumSq / Math.max(1, endBin - startBin + 1));
+        return 20 * Math.log10(rmsBand + 1e-9);
+    });
+
+    // Riferimento centrale (media tra 500Hz e 1200Hz)
+    const refDb = (bandDb[2] + bandDb[3]) / 2;
+
+    // Controllo sibilanti extra (rapporto 6.5kHz vs 3kHz)
+    const sibilanceExcessDb = Math.max(0, (bandDb[5] - bandDb[4]) + 3.0);
+
+    const eqSettings = bands.map((b, idx) => {
+        const relativeDb = bandDb[idx] - refDb;
+        let correction = (b.targetDb - relativeDb) * 0.6;
+
+        // Se la voce è molto sibilante, attenuazione extra sui 6.5 kHz
+        if (b.freq === 6500 && sibilanceExcessDb > 2.0) {
+        correction -= Math.min(2.5, sibilanceExcessDb * 0.4);
+        }
+
+        // Clamping di sicurezza (evita di alzare troppo le alte se c'è fruscio)
+        const maxBoost = b.freq >= 6000 ? 2.5 : 5.0;
+        correction = Math.max(-5.5, Math.min(maxBoost, correction));
+
+        return {
+        freq: b.freq,
+        type: b.type,
+        Q: b.Q,
+        gain: Number(correction.toFixed(2))
+        };
+    });
+
+    // 5. Analisi dinamica per compressore e makeup gain
+    const avgSpeechRms = activeFrames.reduce((acc, f) => acc + f.rms, 0) / activeFrames.length;
+    const avgSpeechDb = 20 * Math.log10(avgSpeechRms + 1e-9);
+    const peakDb = 20 * Math.log10(maxRms + 1e-9);
+    const crestFactor = peakDb - avgSpeechDb;
+
+    // Ratio dinamica: più alta se la voce ha forti sbalzi (crestFactor alto)
+    const compRatio = crestFactor > 14 ? 4.0 : crestFactor > 10 ? 3.2 : 2.4;
+
+    datiAudio.parametriAudioAnalizzato = {
+        detectedF0: medianF0 ? Math.round(medianF0) : null,
+        hpfFreq,
+        eqSettings,
+        compThreshold: Math.max(-35, Math.min(-10, avgSpeechDb - 4)),
+        compRatio,
+        avgSpeechDb
     };
-  });
-
-  // 5. Analisi dinamica per compressore e makeup gain
-  const avgSpeechRms = activeFrames.reduce((acc, f) => acc + f.rms, 0) / activeFrames.length;
-  const avgSpeechDb = 20 * Math.log10(avgSpeechRms + 1e-9);
-  const peakDb = 20 * Math.log10(maxRms + 1e-9);
-  const crestFactor = peakDb - avgSpeechDb;
-
-  // Ratio dinamica: più alta se la voce ha forti sbalzi (crestFactor alto)
-  const compRatio = crestFactor > 14 ? 4.0 : crestFactor > 10 ? 3.2 : 2.4;
-
-  return {
-    detectedF0: medianF0 ? Math.round(medianF0) : null,
-    hpfFreq,
-    eqSettings,
-    compThreshold: Math.max(-35, Math.min(-10, avgSpeechDb - 4)),
-    compRatio,
-    avgSpeechDb
-  };
 }
 
 /*** Costruisce la catena di elaborazione Web Audio (funziona sia in tempo reale che con OfflineAudioContext) ***
  * @param {BaseAudioContext} ctx
- * @param {AudioNode} NodoAudio
- * @param {Object} parametriAudioAnalizzato - Oggetto restituito da AnalizzaParlato
+ * @param {Number} Numero - Numero del DatiAudioRegistrato considerato
  * @param {Object} [opz={}] - Oggetto contenente le opzioni
  * @param {Boolean} [opz.Intensita] - Intensità dell'ottimizzazione da 0.0 a 1.0 (default 1.0)
  * @param {Boolean} [opz.HighPassDinamico]
@@ -137,7 +136,7 @@ function AnalizzaParlato(audioBuffer) {
  * @param {Boolean} [opz.CompressoreDinamico]
  * @param {Boolean} [opz.GuadagnoParlato]
  * @param {Boolean} [opz.Limiter] */
-function CatenaOttimizzazioneAudio(ctx, NodoAudio, parametriAudioAnalizzato, opz = {}) {
+function CatenaOttimizzazioneAudio(ctx, Numero, opz = {}) {
     const {
         Intensita = 1.0,
 	    HighPassDinamico = true,
@@ -146,6 +145,11 @@ function CatenaOttimizzazioneAudio(ctx, NodoAudio, parametriAudioAnalizzato, opz
         GuadagnoParlato = true,
         Limiter = true
     } = opz;
+
+    const datiAudio = DatiAudioRegistrato[Numero], NodoAudio = datiAudio.audio, parametriAudioAnalizzato = datiAudio.parametriAudioAnalizzato;
+    
+    if (!parametriAudioAnalizzato) {return NodoAudio;}
+
     let NodoCorrente = NodoAudio;
     const amt = Math.max(0, Math.min(1, Intensita));
 

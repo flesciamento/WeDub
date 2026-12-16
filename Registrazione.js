@@ -3416,13 +3416,6 @@ function VisualizzaEffettiAudio(Numero) {
     if (simbolo) {simbolo.className = "SimboloEffettoELT " + simboloEffettoELT[datiAudio.effetti]; simbolo.style.left = document.getElementById('ELTReg' + datiAudio.numero + "StratoColore").style.left;}
 }
 
-function ScegliNodo(Numero) {
-    const datiAudio = DatiAudioRegistrato[Numero];
-    if (datiAudio.parametriAudioAnalizzato) {
-        return 
-    }
-}
-
 function CreaGuadagnoPrincipale(Numero) {
     GuadagnoPrincipale[Numero] = audioContext.createGain(); GuadagnoPrincipale[Numero].channelCount = 1;
 }
@@ -3430,7 +3423,7 @@ function CreaGuadagnoPrincipale(Numero) {
 function CreaControllerGuadagno(Numero) {
     const ac = audioContext;
     CreaGuadagnoPrincipale(Numero);
-    DatiAudioRegistrato[Numero].audio.connect(GuadagnoPrincipale[Numero]).connect(ac.destination);
+    CatenaOttimizzazioneAudio(ac, DatiAudioRegistrato[Numero].audio).connect(GuadagnoPrincipale[Numero]).connect(ac.destination);
 }
 
 function CreaEffettoRadio(Numero) {
@@ -3438,7 +3431,7 @@ function CreaEffettoRadio(Numero) {
     FiltroBandaAR[Numero] = ac.createBiquadFilter(); FiltroBandaAR[Numero].channelCount = 1;
     FiltroBandaAR[Numero].type = "highpass"; FiltroBandaAR[Numero].frequency.value = 1500;
     CreaGuadagnoPrincipale(Numero);
-    DatiAudioRegistrato[Numero].audio.connect(FiltroBandaAR[Numero]).connect(GuadagnoPrincipale[Numero]).connect(ac.destination);
+    CatenaOttimizzazioneAudio(ac, DatiAudioRegistrato[Numero].audio).connect(FiltroBandaAR[Numero]).connect(GuadagnoPrincipale[Numero]).connect(ac.destination);
     GestisciIntensitaEffetto(Numero);
 }
 
@@ -3447,7 +3440,7 @@ function CreaEffettoOvattato(Numero) {
     FiltroBandaAR[Numero] = ac.createBiquadFilter(); FiltroBandaAR[Numero].channelCount = 1;
     FiltroBandaAR[Numero].type = "lowpass"; FiltroBandaAR[Numero].frequency.value = 800;
     CreaGuadagnoPrincipale(Numero);
-    DatiAudioRegistrato[Numero].audio.connect(FiltroBandaAR[Numero]).connect(GuadagnoPrincipale[Numero]).connect(ac.destination);
+    CatenaOttimizzazioneAudio(ac, DatiAudioRegistrato[Numero].audio).connect(FiltroBandaAR[Numero]).connect(GuadagnoPrincipale[Numero]).connect(ac.destination);
     GestisciIntensitaEffetto(Numero);
 }
 
@@ -3458,8 +3451,9 @@ function CreaEffettoEcho(Numero) {
     GuadagnoDelay2[Numero] = ac.createGain(); GuadagnoDelay2[Numero].channelCount = 1; GuadagnoDelay2[Numero].gain.value = 0.3;
     EffettoDelay2[Numero] = ac.createDelay(); EffettoDelay2[Numero].channelCount = 1; EffettoDelay2[Numero].delayTime.value = 0.2;
     CreaGuadagnoPrincipale(Numero);
-    DatiAudioRegistrato[Numero].audio.connect(GuadagnoDelay1[Numero]).connect(EffettoDelay1[Numero]).connect(GuadagnoDelay2[Numero]).connect(EffettoDelay2[Numero]).connect(GuadagnoPrincipale[Numero]).connect(ac.destination);
-    DatiAudioRegistrato[Numero].audio.connect(GuadagnoPrincipale[Numero]).connect(ac.destination);
+    const NodoAudioOttimizzato = CatenaOttimizzazioneAudio(ac, DatiAudioRegistrato[Numero].audio);
+    NodoAudioOttimizzato.connect(GuadagnoDelay1[Numero]).connect(EffettoDelay1[Numero]).connect(GuadagnoDelay2[Numero]).connect(EffettoDelay2[Numero]).connect(GuadagnoPrincipale[Numero]).connect(ac.destination);
+    NodoAudioOttimizzato.connect(GuadagnoPrincipale[Numero]).connect(ac.destination);
     GestisciIntensitaEffetto(Numero);
 }
 
@@ -3472,8 +3466,9 @@ function CreaEffettoRiverbero(Numero) {
     GuadagnoDelay3[Numero] = ac.createGain(); GuadagnoDelay3[Numero].channelCount = 1; GuadagnoDelay3[Numero].gain.value = 0.2;
     EffettoDelay3[Numero] = ac.createDelay(); EffettoDelay3[Numero].channelCount = 1; EffettoDelay3[Numero].delayTime.value = 0.02;
     CreaGuadagnoPrincipale(Numero);
-    DatiAudioRegistrato[Numero].audio.connect(GuadagnoDelay1[Numero]).connect(EffettoDelay1[Numero]).connect(GuadagnoDelay2[Numero]).connect(EffettoDelay2[Numero]).connect(GuadagnoDelay3[Numero]).connect(EffettoDelay3[Numero]).connect(GuadagnoPrincipale[Numero]).connect(ac.destination);
-    DatiAudioRegistrato[Numero].audio.connect(GuadagnoPrincipale[Numero]).connect(ac.destination);
+    const NodoAudioOttimizzato = CatenaOttimizzazioneAudio(ac, DatiAudioRegistrato[Numero].audio);
+    NodoAudioOttimizzato.connect(GuadagnoDelay1[Numero]).connect(EffettoDelay1[Numero]).connect(GuadagnoDelay2[Numero]).connect(EffettoDelay2[Numero]).connect(GuadagnoDelay3[Numero]).connect(EffettoDelay3[Numero]).connect(GuadagnoPrincipale[Numero]).connect(ac.destination);
+    NodoAudioOttimizzato.connect(GuadagnoPrincipale[Numero]).connect(ac.destination);
     GestisciIntensitaEffetto(Numero);
 }
 
