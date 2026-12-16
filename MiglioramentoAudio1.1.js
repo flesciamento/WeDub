@@ -160,7 +160,7 @@ function CatenaOttimizzazioneAudio(ctx, sourceNode, destinationNode, params, opz
         currentNode = hpf;
     }
 
-    /* Catena Auto-EQ (scalata per Intensità) */
+    /* Catena Auto-EQ (scalata per intensità) */
     if (Equalizzatore) {
         for (const band of params.eqSettings) {
             const filter = ctx.createBiquadFilter();
