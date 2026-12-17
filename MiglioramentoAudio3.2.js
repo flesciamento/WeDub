@@ -239,7 +239,7 @@ function CatenaOttimizzazioneAudio(ctx, Numero) {
     const datiAudio = DatiAudioRegistrato[Numero], NodoAudio = datiAudio.audio, P = datiAudio.parametriAudioAnalizzato;
 
     datiAudio.latenzaOttimizzazione = 0;
-    if (!P) { return NodoAudio; }
+    if (!P) {return NodoAudio;}
 
     const {
         Intensita = 1.0,
