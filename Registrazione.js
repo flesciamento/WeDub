@@ -4182,7 +4182,7 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
                 const NomiOpzioni = Object.keys(datiAudio.opzioniRestauroBuffer), totOpzioni = NomiOpzioni.length, OpzioniRestauroBuffer = [ContenitoreOpzioniRestauroBuffer];
                 for(let I = 0; I < totOpzioni; I++) {
                     const NomeOpzione = NomiOpzioni[I], DatiOpzione = datiAudio.opzioniRestauroBuffer[NomeOpzione];
-                    OpzioniRestauroBuffer.push(['div', {className: "btn btn-" + (DatiOpzione.attivo ? "warning" : "default"), textContent: NomeOpzione, onclick: AttivaDisattivaOpzione}, {}, {nomeopzione: NomeOpzione}]);
+                    OpzioniRestauroBuffer.push(['div', {className: "btn btn-sm btn-" + (DatiOpzione.attivo ? "warning" : "default"), textContent: DatiOpzione.NomeInterfaccia, onclick: AttivaDisattivaOpzione}, {}, {nomeopzione: NomeOpzione}]);
                 }
                 CreaNuoviElementi(OpzioniRestauroBuffer);
             }
@@ -4207,7 +4207,7 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
 
             console.log("prima AnalizzaParlato");
             /* Acquisisce le proprietà dell'audio */
-            AnalizzaParlato(RiferimentoRegistrazione);
+            await AnalizzaParlato(RiferimentoRegistrazione);
             const P = datiAudio.parametriAudioAnalizzato;
             
             console.log("prima MemorizzaBufferOriginale");
@@ -4219,7 +4219,7 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
             if (!datiAudio.opzioniRestauroBuffer) {datiAudio.opzioniRestauroBuffer = RESTAURO_DEFAULT; datiAudio.opzioniRestauroBuffer.passaAlto = {attivo: true, f: P.hpfFreq}; datiAudio.opzioniRestauroBuffer.eq = {attivo: true, bande: P.eqSettings, intensita: 1};}
 
             console.log("prima di pausa");
-            await pausa(1000);
+            await pausa(100);
 
             /* Avvia l'elaborazione */
             const r = await RestauraBufferInWorker(datiAudio.buffer, datiAudio.opzioniRestauroBuffer, (fase, perc) => {pulRestauroBuffer.textContent = ((perc * 100) | 0) + "% - " + fase;});
