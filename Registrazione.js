@@ -4146,6 +4146,12 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
 
 
         /*** Trattamento audio ***/
+        function MemorizzaBufferOriginale() {
+            const b = datiAudio.buffer.getChannelData(0);
+            bufferoriginale = audioContext.createBuffer(1, b.length, datiAudio.buffer.sampleRate);
+            bufferoriginale.copyToChannel(b, 0);
+        }
+
         function SelezioneBufferAudio(buffernuovo, pulsante) {
             function SelezionaAudio(e) {
                 StoppaAutomaticamenteAscoltoInSolo();
@@ -4170,7 +4176,7 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
             AnalizzaParlato(RiferimentoRegistrazione);
             const P = datiAudio.parametriAudioAnalizzato;
             
-            if (!bufferoriginale) {bufferoriginale = datiAudio.buffer.getChannelData(0);}
+            if (!bufferoriginale) {MemorizzaBufferOriginale();}
 
             const r = await RestauraBufferInWorker(datiAudio.buffer, Object.assign({}, {passaAlto: {attivo: true, f: P.hpfFreq}, eq: {attivo: true, bande: P.eqSettings, intensita: 1}}, opz));
             console.log(r.info);
@@ -4199,9 +4205,7 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
                     pulsante.iStyle({border: "none", color: "black"});
                     pulsante.innerHTML = "<span class='fa fa-spin fa-spinner'></span> " + strInElaborazione;
 
-                    /* Copia del buffer originale nell'apposita variabile */
-                    bufferoriginale = audioContext.createBuffer(1, lunghezzaBuffer, SampleRate);
-                    bufferoriginale.copyToChannel(b, 0);
+                    MemorizzaBufferOriginale();
 
                     CentraOndaSonora(b);
                     
