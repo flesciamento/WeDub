@@ -4162,13 +4162,15 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
             pulsante.innerHTML = "<span class='fa fa-check' style='color: green;'></span> " + strCreazioneCompletata;
 
             const AttributiPulsanti = {type: "radio", name: "opzAudioOriginaleTrattato"};
-            const id_inputAudioTrattato = ID_Opzioni + "inputAudioTrattato";
-            if (!document.getElementById(id_inputAudioTrattato)) {
+            const id_inputAudioTrattato = ID_Opzioni + "inputAudioTrattato", pulAudioTrattato = document.getElementById(id_inputAudioTrattato);
+            if (!pulAudioTrattato) {
                 CreaNuoviElementi([
                     divTrattamentoAudio_id, ['label', {className: "btn btn-default"}], ['label', {className: "btn btn-default"}],
                         0, ['input', {value: 0, onclick: SelezionaAudio},                            {}, {}, AttributiPulsanti], ['span', {textContent: " " + strSelezionaAudioOriginale}],
                         1, ['input', {value: 1, onclick: SelezionaAudio, id: id_inputAudioTrattato}, {}, {}, AttributiPulsanti], ['span', {textContent: " " + strSelezionaAudioTrattato}]
                 ])[1].click();
+            } else {
+                pulAudioTrattato.click();
             }
 
             divVetro.style.display = "none";
@@ -4191,6 +4193,12 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
                 AggiornaVisualizzazioneOpzioni();
             }
 
+            /* Modifica interfaccia */
+            pulRestauroBuffer.innerHTML = "<span class='fa fa-spin fa-spinner'></span> " + strInElaborazione;
+            pulRestauroBuffer.abilita(false);
+            pulRiduciRumore.style.display = "none";
+            pulSpezzaBattute.style.display = "none";
+
             /* Rimette il buffer originale se era già stata effettuata una modifica in precedenza */
             if (bufferoriginale) {datiAudio.buffer = bufferoriginale;}
 
@@ -4199,9 +4207,6 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
             const P = datiAudio.parametriAudioAnalizzato;
             
             if (!bufferoriginale) {MemorizzaBufferOriginale();}
-
-            pulRestauroBuffer.innerHTML = "<span class='fa fa-spin fa-spinner'></span> " + strInElaborazione;
-            pulRestauroBuffer.abilita(false);
 
             /* La prima volta memorizza le opzioni di default */
             if (!datiAudio.opzioniRestauroBuffer) {datiAudio.opzioniRestauroBuffer = Object.assign({}, RESTAURO_DEFAULT, {passaAlto: {attivo: true, f: P.hpfFreq}, eq: {attivo: true, bande: P.eqSettings, intensita: 1}});}
