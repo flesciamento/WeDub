@@ -3993,7 +3993,7 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
     const guadagnoprec = GuadagnoPrincipale[RiferimentoRegistrazione].gain.value;
     const taglioinizialeprec = datiAudio.taglioIniziale, tagliofinaleprec = datiAudio.taglioFinale;
     const effettiprec = datiAudio.effetti, intensitaeffettiprec = datiAudio.intensitaeffetti;
-    var bufferoriginale = false;
+    var bufferoriginale = false, buffernuovo = false;
     /******************************************************************************************************/
 
     /** Funzioni per la creazione degli strumenti dell'interfaccia utente **/
@@ -4152,7 +4152,9 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
             bufferoriginale.copyToChannel(b, 0);
         }
 
-        function SelezioneBufferAudio(buffernuovo, pulsante) {
+        function SelezioneBufferAudio(NuovoBufferAudio, pulsante) {
+            buffernuovo = NuovoBufferAudio;
+
             function SelezionaAudio(e) {
                 StoppaAutomaticamenteAscoltoInSolo();
                 datiAudio.buffer = ((e.currentTarget.value == 0) ? bufferoriginale : buffernuovo);
@@ -4207,7 +4209,7 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
 
             console.log("prima AnalizzaParlato");
             /* Acquisisce le proprietà dell'audio */
-            await AnalizzaParlato(RiferimentoRegistrazione);
+            if (!datiAudio.parametriAudioAnalizzato) {await AnalizzaParlato(RiferimentoRegistrazione);}
             
             console.log("prima MemorizzaBufferOriginale");
             /* Memorizza il buffer originale */
@@ -4229,8 +4231,6 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
             console.log(r.info);
             
             AggiornaVisualizzazioneOpzioni();
-
-            datiAudio.parametriAudioAnalizzato = false; // impedisce che si attivi la CatenaOttimizzazioneAudio
 
             SelezioneBufferAudio(CreaAudioBufferDaDati(audioContext, r.y, datiAudio.buffer.sampleRate), pulRestauroBuffer);
 
