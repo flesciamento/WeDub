@@ -4212,7 +4212,8 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
             /* La prima volta memorizza le opzioni di default */
             if (!datiAudio.opzioniRestauroBuffer) {datiAudio.opzioniRestauroBuffer = Object.assign({}, RESTAURO_DEFAULT, {passaAlto: {attivo: true, f: P.hpfFreq}, eq: {attivo: true, bande: P.eqSettings, intensita: 1}});}
 
-            await pausa(100);
+            console.log("prima di pausa");
+            await pausa(1000);
 
             /* Avvia l'elaborazione */
             const r = await RestauraBufferInWorker(datiAudio.buffer, datiAudio.opzioniRestauroBuffer, (fase, perc) => {pulRestauroBuffer.textContent = ((perc * 100) | 0) + "% - " + fase;});
