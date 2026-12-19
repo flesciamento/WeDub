@@ -4199,23 +4199,27 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
             pulRiduciRumore.style.display = "none";
             pulSpezzaBattute.style.display = "none";
 
+            console.log("prima bufferoriginale");
             /* Rimette il buffer originale se era già stata effettuata una modifica in precedenza */
             if (bufferoriginale) {datiAudio.buffer = bufferoriginale;}
 
+            console.log("prima AnalizzaParlato");
             /* Acquisisce le proprietà dell'audio */
             AnalizzaParlato(RiferimentoRegistrazione);
             const P = datiAudio.parametriAudioAnalizzato;
             
+            console.log("prima MemorizzaBufferOriginale");
             /* Memorizza il buffer originale */
             if (!bufferoriginale) {MemorizzaBufferOriginale();}
 
+            console.log("prima assegnazione opzioniRestauroBuffer");
             /* La prima volta memorizza le opzioni di default */
             if (!datiAudio.opzioniRestauroBuffer) {datiAudio.opzioniRestauroBuffer = Object.assign({}, RESTAURO_DEFAULT, {passaAlto: {attivo: true, f: P.hpfFreq}, eq: {attivo: true, bande: P.eqSettings, intensita: 1}});}
 
             console.log("prima di pausa");
             await pausa(1000);
 
-            /* Avvia l'elaborazione 
+            /* Avvia l'elaborazione */
             const r = await RestauraBufferInWorker(datiAudio.buffer, datiAudio.opzioniRestauroBuffer, (fase, perc) => {pulRestauroBuffer.textContent = ((perc * 100) | 0) + "% - " + fase;});
             console.log(r.info);
             
@@ -4223,7 +4227,7 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
 
             datiAudio.parametriAudioAnalizzato = false; // impedisce che si attivi la CatenaOttimizzazioneAudio
 
-            SelezioneBufferAudio(CreaAudioBufferDaDati(audioContext, r.y, datiAudio.buffer.sampleRate), pulRestauroBuffer);*/
+            SelezioneBufferAudio(CreaAudioBufferDaDati(audioContext, r.y, datiAudio.buffer.sampleRate), pulRestauroBuffer);
 
             pulRestauroBuffer.innerHTML = "<span class='fa fa-check' style='color: green;'></span> " + strRestauroBuffer;
             pulRestauroBuffer.abilita(true);
