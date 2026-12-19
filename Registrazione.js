@@ -4215,7 +4215,7 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
             console.log("prima di pausa");
             await pausa(1000);
 
-            /* Avvia l'elaborazione */
+            /* Avvia l'elaborazione 
             const r = await RestauraBufferInWorker(datiAudio.buffer, datiAudio.opzioniRestauroBuffer, (fase, perc) => {pulRestauroBuffer.textContent = ((perc * 100) | 0) + "% - " + fase;});
             console.log(r.info);
             
@@ -4223,7 +4223,7 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
 
             datiAudio.parametriAudioAnalizzato = false; // impedisce che si attivi la CatenaOttimizzazioneAudio
 
-            SelezioneBufferAudio(CreaAudioBufferDaDati(audioContext, r.y, datiAudio.buffer.sampleRate), pulRestauroBuffer);
+            SelezioneBufferAudio(CreaAudioBufferDaDati(audioContext, r.y, datiAudio.buffer.sampleRate), pulRestauroBuffer);*/
 
             pulRestauroBuffer.innerHTML = "<span class='fa fa-check' style='color: green;'></span> " + strRestauroBuffer;
             pulRestauroBuffer.abilita(true);
