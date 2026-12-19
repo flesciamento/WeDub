@@ -3987,6 +3987,7 @@ function AdattaAltezzaTraccia(Numero) {
 }
 /******************************************/
 
+var buffernuovo = false;
 function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
     const datiAudio = DatiAudioRegistrato[RiferimentoRegistrazione], PartenzaRegistrazione = datiAudio.MinutaggioRegistrazione, LunghezzaRegistrazione = datiAudio.Durata, AudioAttivo = !datiAudio.Rimosso;
     var NuovoAudioTrattato = false, NuoveClipCreate = [], Tabella;
@@ -3997,7 +3998,7 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
     const guadagnoprec = GuadagnoPrincipale[RiferimentoRegistrazione].gain.value;
     const taglioinizialeprec = datiAudio.taglioIniziale, tagliofinaleprec = datiAudio.taglioFinale;
     const effettiprec = datiAudio.effetti, intensitaeffettiprec = datiAudio.intensitaeffetti;
-    var bufferoriginale = false, buffernuovo = false;
+    var bufferoriginale = false
     /******************************************************************************************************/
 
     /** Funzioni per la creazione degli strumenti dell'interfaccia utente **/
