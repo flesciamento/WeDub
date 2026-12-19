@@ -4171,19 +4171,46 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
             divVetro.style.display = "none";
         }
 
-        async function EffettuaRestauroBuffer(opz) {
-            const datiAudio = DatiAudioRegistrato[RiferimentoRegistrazione];
+        async function EffettuaRestauroBuffer() {
+            function AggiornaVisualizzazioneOpzioni() {
+                ContenitoreOpzioniRestauroBuffer.textContent = "";
+                const NomiOpzioni = Object.keys(datiAudio.opzioniRestauroBuffer), totOpzioni = NomiOpzioni.length, OpzioniRestauroBuffer = [ContenitoreOpzioniRestauroBuffer];
+                for(let I = 0; I < totOpzioni; I++) {
+                    const NomeOpzione = NomiOpzioni[I], DatiOpzione = datiAudio.opzioniRestauroBuffer[NomeOpzione];
+                    OpzioniRestauroBuffer.push(['div', {className: "btn btn-" + (DatiOpzione.attivo ? "warning" : "default"), textContent: NomeOpzione, onclick: AttivaDisattivaOpzione}, {}, {nomeopzione: NomeOpzione}]);
+                }
+                CreaNuoviElementi(OpzioniRestauroBuffer);
+            }
+
+            function AttivaDisattivaOpzione(e) {
+                const Opzione = e.currentTarget, NomeOpzione = Opzione.dataset.nomeopzione, DatiOpzione = datiAudio.opzioniRestauroBuffer[NomeOpzione];
+                datiAudio.opzioniRestauroBuffer[NomeOpzione].attivo = !DatiOpzione.attivo;
+                AggiornaVisualizzazioneOpzioni();
+            }
+
+            /* Rimette il buffer originale se era già stata effettuata una modifica in precedenza */
+            if (bufferoriginale) {datiAudio.buffer = bufferoriginale;}
+
+            /* Acquisisce le proprietà dell'audio */
             AnalizzaParlato(RiferimentoRegistrazione);
             const P = datiAudio.parametriAudioAnalizzato;
             
             if (!bufferoriginale) {MemorizzaBufferOriginale();}
 
-            const r = await RestauraBufferInWorker(datiAudio.buffer, Object.assign({}, {passaAlto: {attivo: true, f: P.hpfFreq}, eq: {attivo: true, bande: P.eqSettings, intensita: 1}}, opz));
+            pulRestauroBuffer.abilita(false);
+
+            /* La prima volta memorizza le opzioni di default */
+            if (!datiAudio.opzioniRestauroBuffer) {datiAudio.opzioniRestauroBuffer = Object.assign({}, RESTAURO_DEFAULT, {passaAlto: {attivo: true, f: P.hpfFreq}, eq: {attivo: true, bande: P.eqSettings, intensita: 1}});}
+
+            /* Avvia l'elaborazione */
+            const r = await RestauraBufferInWorker(datiAudio.buffer, datiAudio.opzioniRestauroBuffer, (fase, perc) => {pulRestauroBuffer.textContent = (perc * 100) + "% - " + fase;});
             console.log(r.info);
+            pulRestauroBuffer.innerHTML = "<span class='fa fa-check' style='color: green;'></span> " + strRestauroBuffer;
+            pulRestauroBuffer.abilita(true);
+            
+            AggiornaVisualizzazioneOpzioni();
 
-            //const buffernuovo = CreaAudioBufferDaDati(audioContext, r.y, datiAudio.buffer.sampleRate);
-
-            datiAudio.parametriAudioAnalizzato = false;
+            datiAudio.parametriAudioAnalizzato = false; // impedisce che si attivi la CatenaOttimizzazioneAudio
 
             SelezioneBufferAudio(CreaAudioBufferDaDati(audioContext, r.y, datiAudio.buffer.sampleRate), pulRestauroBuffer);
         }
@@ -4191,7 +4218,7 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
         const divTrattamentoAudio_id = ID_Opzioni + 'divTrattamentoAudio';
         const SezioneTrattamentoAudio = CreaNuoviElementi([divOpzioniVarie_id, ['div', {id: divTrattamentoAudio_id, className: "btn"}, {cursor: "auto", width: "fit-content", whiteSpace: "break-spaces"}],, ['fieldset'],, ['legend', {textContent: strTrattamentoAudio}, {fontSize: "16px"}]])[0];
 
-            const pulRestauroBuffer = CreaNuoviElementi([divTrattamentoAudio_id, ['div', {id: ID_Opzioni + 'pulRestauroBuffer', className: "btn btn-default", innerHTML: strRestauroBuffer, onclick: EffettuaRestauroBuffer}]])[0];
+            const [pulRestauroBuffer, ContenitoreOpzioniRestauroBuffer] = CreaNuoviElementi([divTrattamentoAudio_id, ['div', {id: ID_Opzioni + 'pulRestauroBuffer', className: "btn btn-default", innerHTML: strRestauroBuffer, onclick: EffettuaRestauroBuffer}], ['div']]);
 
             const pulRiduciRumore = CreaElemento('div', ID_Opzioni + 'pulRiduciRumore', divTrattamentoAudio_id, strRiduzioneRumore); pulRiduciRumore.className = "btn btn-default"; pulRiduciRumore.dataset.RiferimentoRegistrazione = RiferimentoRegistrazione;
             if (DatiAudioRegistrato[RiferimentoRegistrazione].Registrazione.indexOf('-trattato') == -1) {
