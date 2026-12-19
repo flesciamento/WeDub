@@ -4146,7 +4146,7 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
 
 
         /*** Trattamento audio ***/
-        function SelezioneBufferAudio(AudioElaborato, pulsante) {
+        function SelezioneBufferAudio(buffernuovo, pulsante) {
             function SelezionaAudio(e) {
                 StoppaAutomaticamenteAscoltoInSolo();
                 datiAudio.buffer = ((e.currentTarget.value == 0) ? bufferoriginale : buffernuovo);
