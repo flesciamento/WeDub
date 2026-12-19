@@ -4188,7 +4188,7 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
         const divTrattamentoAudio_id = ID_Opzioni + 'divTrattamentoAudio';
         const SezioneTrattamentoAudio = CreaNuoviElementi([divOpzioniVarie_id, ['div', {id: divTrattamentoAudio_id, className: "btn"}, {cursor: "auto", width: "fit-content", whiteSpace: "break-spaces"}],, ['fieldset'],, ['legend', {textContent: strTrattamentoAudio}, {fontSize: "16px"}]])[0];
 
-            const pulRestauroBuffer = CreaNuoviElementi([divTrattamentoAudio_id, ['div', {id: ID_Opzioni + 'pulRestauroBuffer', className: "btn btn-default", textContent: strRestauroBuffer, onclick: EffettuaRestauroBuffer}]])[0];
+            const pulRestauroBuffer = CreaNuoviElementi([divTrattamentoAudio_id, ['div', {id: ID_Opzioni + 'pulRestauroBuffer', className: "btn btn-default", innerHTML: strRestauroBuffer, onclick: EffettuaRestauroBuffer}]])[0];
 
             const pulRiduciRumore = CreaElemento('div', ID_Opzioni + 'pulRiduciRumore', divTrattamentoAudio_id, strRiduzioneRumore); pulRiduciRumore.className = "btn btn-default"; pulRiduciRumore.dataset.RiferimentoRegistrazione = RiferimentoRegistrazione;
             if (DatiAudioRegistrato[RiferimentoRegistrazione].Registrazione.indexOf('-trattato') == -1) {
