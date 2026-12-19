@@ -4147,25 +4147,22 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
 
         /*** Trattamento audio ***/
         function SelezioneBufferAudio(AudioElaborato, pulsante) {
-            NuovoAudioTrattato = AudioElaborato.slice();
-            audioContext.decodeAudioData(AudioElaborato).then((buffernuovo) => {
-                function SelezionaAudio(e) {
-                    StoppaAutomaticamenteAscoltoInSolo();
-                    datiAudio.buffer = ((e.currentTarget.value == 0) ? bufferoriginale : buffernuovo);
-                    if (ClipInCiclo) {CiclaClip();} else {liAscoltaSoloTaglio.click();}
-                }
+            function SelezionaAudio(e) {
+                StoppaAutomaticamenteAscoltoInSolo();
+                datiAudio.buffer = ((e.currentTarget.value == 0) ? bufferoriginale : buffernuovo);
+                if (ClipInCiclo) {CiclaClip();} else {liAscoltaSoloTaglio.click();}
+            }
 
-                pulsante.innerHTML = "<span class='fa fa-check' style='color: green;'></span> " + strCreazioneCompletata;
+            pulsante.innerHTML = "<span class='fa fa-check' style='color: green;'></span> " + strCreazioneCompletata;
 
-                const AttributiPulsanti = {type: "radio", name: "opzAudioOriginaleTrattato"};
-                CreaNuoviElementi([
-                    divTrattamentoAudio_id, ['label', {className: "btn btn-default"}], ['label', {className: "btn btn-default"}],
-                        0, ['input', {value: 0, onclick: SelezionaAudio},                                        {}, {}, AttributiPulsanti], ['span', {textContent: " " + strSelezionaAudioOriginale}],
-                        1, ['input', {value: 1, onclick: SelezionaAudio, id: ID_Opzioni + "inputAudioTrattato"}, {}, {}, AttributiPulsanti], ['span', {textContent: " " + strSelezionaAudioTrattato}]
-                ])[1].click();
+            const AttributiPulsanti = {type: "radio", name: "opzAudioOriginaleTrattato"};
+            CreaNuoviElementi([
+                divTrattamentoAudio_id, ['label', {className: "btn btn-default"}], ['label', {className: "btn btn-default"}],
+                    0, ['input', {value: 0, onclick: SelezionaAudio},                                        {}, {}, AttributiPulsanti], ['span', {textContent: " " + strSelezionaAudioOriginale}],
+                    1, ['input', {value: 1, onclick: SelezionaAudio, id: ID_Opzioni + "inputAudioTrattato"}, {}, {}, AttributiPulsanti], ['span', {textContent: " " + strSelezionaAudioTrattato}]
+            ])[1].click();
 
-                divVetro.style.display = "none";
-            }).catch((err) => {console.log("Errore nuovo audio", err); pulsante.innerHTML = strRiduzioneRumore_errore; divVetro.style.display = "none";});
+            divVetro.style.display = "none";
         }
 
         async function EffettuaRestauroBuffer(opz) {
@@ -4182,7 +4179,7 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
 
             datiAudio.parametriAudioAnalizzato = false;
 
-            SelezioneBufferAudio(r.y, pulRestauroBuffer);
+            SelezioneBufferAudio(CreaAudioBufferDaDati(audioContext, r.y, datiAudio.buffer.sampleRate), pulRestauroBuffer);
         }
 
         const divTrattamentoAudio_id = ID_Opzioni + 'divTrattamentoAudio';
@@ -4233,7 +4230,8 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
                             if (Dati.Esiste) {
                                 CaricaAudio(0, {Registrazione: Dati.PercorsoCompleto}, 'arraybuffer', 
                                     (Contenuto) => {
-                                        SelezioneBufferAudio(Contenuto, pulsante);
+                                        NuovoAudioTrattato = Contenuto.slice();
+                                        audioContext.decodeAudioData(Contenuto).then((buffer) => {SelezioneBufferAudio(buffer, pulsante);}).catch((err) => {console.log("Errore nuovo audio", err); pulsante.innerHTML = strRiduzioneRumore_errore; divVetro.style.display = "none";});
                                         AJAX("TrattamentoAudio_EliminaFile.php", "NomeFile=" + encodeURIComponent(nomefile), "", "", "", true);
                                         URL.revokeObjectURL(bloburl);
                                     }
