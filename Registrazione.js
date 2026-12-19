@@ -4144,163 +4144,187 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
         const pulAscolta = document.getElementById(pulAscolta_id), liAscoltaSoloTaglio = document.getElementById(liAscoltaSoloTaglio_id);
         PulAscoltaPosizioneDefault(pulAscolta);
 
-            const divTrattamentoAudio_id = ID_Opzioni + 'divTrattamentoAudio';
-            CreaNuoviElementi([divOpzioniVarie_id, ['div', {id: divTrattamentoAudio_id, className: "btn"}, {cursor: "auto", width: "fit-content", whiteSpace: "break-spaces"}],, ['fieldset'],, ['legend', {textContent: strTrattamentoAudio}, {fontSize: "16px"}]]);
 
-                    const pulRiduciRumore = CreaElemento('div', ID_Opzioni + 'pulRiduciRumore', divTrattamentoAudio_id, strRiduzioneRumore); pulRiduciRumore.className = "btn btn-default"; pulRiduciRumore.dataset.RiferimentoRegistrazione = RiferimentoRegistrazione;
-                    if (DatiAudioRegistrato[RiferimentoRegistrazione].Registrazione.indexOf('-trattato') == -1) {
-                        pulRiduciRumore.onclick = async (e) => {
-                            divVetro.iStyle({display: "inline", opacity: 0});
-                            const pulsante = e.currentTarget, Numero = pulsante.dataset.RiferimentoRegistrazione, da = DatiAudioRegistrato[Numero], b = da.buffer.getChannelData(0), lunghezzaBuffer = b.length, SampleRate = da.buffer.sampleRate, LimiteSecondiSogliaRumoreAttacco = RiduzioneRumore.SecondiSogliaRumoreAttacco * SampleRate, LimiteSecondiSogliaRumoreTermine = RiduzioneRumore.SecondiSogliaRumoreTermine * SampleRate;
+        /*** Trattamento audio ***/
+        function SelezioneNuovoBuffer(NuovoBuffer) {
+            NuovoAudioTrattato = NuovoBuffer.slice();
+            audioContext.decodeAudioData(Contenuto).then((buffernuovo) => {
+                function SelezionaAudio(e) {
+                    StoppaAutomaticamenteAscoltoInSolo();
+                    datiAudio.buffer = ((e.currentTarget.value == 0) ? bufferoriginale : buffernuovo);
+                    if (ClipInCiclo) {CiclaClip();} else {liAscoltaSoloTaglio.click();}
+                }
 
-                            /* Inizializzazione interfaccia */
-                            StoppaAutomaticamenteAscoltoInSolo(); StoppaCicloClip();
-                            pulsante.abilita(false);
-                            pulsante.iStyle({border: "none", color: "black"});
-                            pulsante.innerHTML = "<span class='fa fa-spin fa-spinner'></span> " + strInElaborazione;
+                pulsante.innerHTML = "<span class='fa fa-check' style='color: green;'></span> " + strCreazioneCompletata;
 
-                            /* Copia del buffer originale nell'apposita variabile */
-                            bufferoriginale = audioContext.createBuffer(1, lunghezzaBuffer, SampleRate);
-                            bufferoriginale.copyToChannel(b, 0);
+                const AttributiPulsanti = {type: "radio", name: "opzAudioOriginaleTrattato"};
+                CreaNuoviElementi([
+                    divTrattamentoAudio_id, ['label', {className: "btn btn-default"}], ['label', {className: "btn btn-default"}],
+                        0, ['input', {value: 0, onclick: SelezionaAudio},                                        {}, {}, AttributiPulsanti], ['span', {textContent: " " + strSelezionaAudioOriginale}],
+                        1, ['input', {value: 1, onclick: SelezionaAudio, id: ID_Opzioni + "inputAudioTrattato"}, {}, {}, AttributiPulsanti], ['span', {textContent: " " + strSelezionaAudioTrattato}]
+                ])[1].click();
 
-                            CentraOndaSonora(b);
-                            
-                            await pausa(100);
+                divVetro.style.display = "none";
+            }).catch((err) => {console.log("Errore nuovo audio", err); pulsante.innerHTML = strRiduzioneRumore_errore; divVetro.style.display = "none";});
+        }
 
-                            /* Riduce o annulla il rumore nei punti in cui non c'è il parlato (se l'opzione è attiva e se il volume della clip non è troppo alto: in quest'ultimo caso potrebbe voler dire che la clip è stata registrata ad un volume sotto soglia) */
-                            if (RiduzioneRumore.ApplicareSogliaRumore && (GuadagnoPrincipale[Numero].gain.value < 19)) {
-                                var contSogliaNonRaggiunta = LimiteSecondiSogliaRumoreTermine;
-                                const sogliarumore = TrattamentoClip.AutoTaglioIniziale.SogliaDB;
-                                for (let I = 0; I < lunghezzaBuffer; I++) {
-                                    const sogliasuperata = ((Math.abs(b[I]) > sogliarumore) || (Math.abs(b[(+I) + (+LimiteSecondiSogliaRumoreAttacco)]) > sogliarumore));
-                                    contSogliaNonRaggiunta = ++contSogliaNonRaggiunta * !sogliasuperata;
-                                    const condizioneraggiunta = ((sogliasuperata) || (contSogliaNonRaggiunta < LimiteSecondiSogliaRumoreTermine));
-                                    b[I] *= (condizioneraggiunta + (RiduzioneRumore.GainRumore * !condizioneraggiunta));
-                                }
-                                await pausa(100);
-                            }
+        async function EffettuaRestauroBuffer(Numero, opz) {
+            const datiAudio = DatiAudioRegistrato[Numero];
+            AnalizzaParlato(Numero);
+            const P = datiAudio.parametriAudioAnalizzato;
+            
+            if (!bufferoriginale) {bufferoriginale = datiAudio.buffer.getChannelData(0);}
 
-                            const bloburl = URL.createObjectURL(new Blob([audiobufferToWav(b, SampleRate, {float32: true, notrattamento: true})]));
-                            ApriFinestra({currentTarget: {dataset: {larghezza: "300px", altezza: "300px", link: "TrattamentoAudio_RiduzioneRumore.php?N=" + encodeURIComponent(da.NumeroUnivoco) + "&Percorso=" + encodeURIComponent(bloburl) + "&Guadagno=" + GuadagnoPrincipale[da.numero].gain.value + "&TaglioIniziale=" + da.taglioIniziale + "&TaglioFinale=" + da.taglioFinale}}});
+            const r = await RestauraBufferInWorker(datiAudio.buffer, Object.assign({}, {passaAlto: {attivo: true, f: P.hpfFreq}, eq: {attivo: true, bande: P.eqSettings, intensita: 1}}, opz));
+            console.log(r.info);
 
-                            const nomefile = bloburl.slice(bloburl.lastIndexOf('/') + 1) + "." + formatoQualitaAlta;
+            //const buffernuovo = CreaAudioBufferDaDati(audioContext, r.y, datiAudio.buffer.sampleRate);
 
-                            function VerificaTermineProcesso() {
-                                AJAX("TrattamentoAudio_VerificaFile.php", "NomeFile=" + encodeURIComponent(nomefile), (Dati) => {
-                                    if (Dati.Esiste) {
-                                        CaricaAudio(0, {Registrazione: Dati.PercorsoCompleto}, 'arraybuffer', 
-                                            (Contenuto) => {
-                                                NuovoAudioTrattato = Contenuto.slice();
-                                                audioContext.decodeAudioData(Contenuto).then((buffernuovo) => {
-                                                    function SelezionaAudio(e) {
-                                                        StoppaAutomaticamenteAscoltoInSolo();
-                                                        da.buffer = ((e.currentTarget.value == 0) ? bufferoriginale : buffernuovo);
-                                                        if (ClipInCiclo) {CiclaClip();} else {liAscoltaSoloTaglio.click();}
-                                                    }
+            datiAudio.parametriAudioAnalizzato = false;
 
-                                                    pulsante.innerHTML = "<span class='fa fa-check' style='color: green;'></span> " + strCreazioneCompletata;
+            SelezioneNuovoBuffer(r.y);
+        }
 
-                                                    const AttributiPulsanti = {type: "radio", name: "opzAudioOriginaleTrattato"};
-                                                    CreaNuoviElementi([
-                                                        divTrattamentoAudio_id, ['label', {className: "btn btn-default"}], ['label', {className: "btn btn-default"}],
-                                                            0, ['input', {value: 0, onclick: SelezionaAudio},                                        {}, {}, AttributiPulsanti], ['span', {textContent: " " + strSelezionaAudioOriginale}],
-                                                            1, ['input', {value: 1, onclick: SelezionaAudio, id: ID_Opzioni + "inputAudioTrattato"}, {}, {}, AttributiPulsanti], ['span', {textContent: " " + strSelezionaAudioTrattato}]
-                                                    ])[1].click();
+        const divTrattamentoAudio_id = ID_Opzioni + 'divTrattamentoAudio';
+        CreaNuoviElementi([divOpzioniVarie_id, ['div', {id: divTrattamentoAudio_id, className: "btn"}, {cursor: "auto", width: "fit-content", whiteSpace: "break-spaces"}],, ['fieldset'],, ['legend', {textContent: strTrattamentoAudio}, {fontSize: "16px"}]]);
 
-                                                    divVetro.style.display = "none";
-                                                }).catch((err) => {console.log("Errore nuovo audio", err); pulsante.innerHTML = strRiduzioneRumore_errore; divVetro.style.display = "none";});
-                                                
-                                                AJAX("TrattamentoAudio_EliminaFile.php", "NomeFile=" + encodeURIComponent(nomefile), "", "", "", true);
-                                                URL.revokeObjectURL(bloburl);
-                                            }
-                                        );
-                                    } else {
-                                        setTimeout(VerificaTermineProcesso, 1000);
-                                    }
-                                }, "", "", true);
-                            }
+            const pulRestauroBuffer = CreaNuoviElementi(divTrattamentoAudio_id, ['div', {id: ID_Opzioni + 'pulRestauroBuffer', className: "btn btn-default", textContent: strRestauroBuffer, onclick: EffettuaRestauroBuffer}])[0];
 
-                            setTimeout(VerificaTermineProcesso, 1000);
-                        };
+            const pulRiduciRumore = CreaElemento('div', ID_Opzioni + 'pulRiduciRumore', divTrattamentoAudio_id, strRiduzioneRumore); pulRiduciRumore.className = "btn btn-default"; pulRiduciRumore.dataset.RiferimentoRegistrazione = RiferimentoRegistrazione;
+            if (DatiAudioRegistrato[RiferimentoRegistrazione].Registrazione.indexOf('-trattato') == -1) {
+                pulRiduciRumore.onclick = async (e) => {
+                    divVetro.iStyle({display: "inline", opacity: 0});
+                    const pulsante = e.currentTarget, Numero = pulsante.dataset.RiferimentoRegistrazione, da = DatiAudioRegistrato[Numero], b = da.buffer.getChannelData(0), lunghezzaBuffer = b.length, SampleRate = da.buffer.sampleRate, LimiteSecondiSogliaRumoreAttacco = RiduzioneRumore.SecondiSogliaRumoreAttacco * SampleRate, LimiteSecondiSogliaRumoreTermine = RiduzioneRumore.SecondiSogliaRumoreTermine * SampleRate;
 
-                    } else {
-                        pulRiduciRumore.innerHTML = strRiduzioneRumore_effettuato;
-                        pulRiduciRumore.iStyle({border: "none", pointerEvents: "none"});
-                        pulRiduciRumore.dataset.riduzionerumoreapplicata = 1;
-                    }
+                    /* Inizializzazione interfaccia */
+                    StoppaAutomaticamenteAscoltoInSolo(); StoppaCicloClip();
+                    pulsante.abilita(false);
+                    pulsante.iStyle({border: "none", color: "black"});
+                    pulsante.innerHTML = "<span class='fa fa-spin fa-spinner'></span> " + strInElaborazione;
 
-                    CreaElemento('span', ID_Opzioni + 'spaziotrattamentoaudio', divTrattamentoAudio_id, ' ');
+                    /* Copia del buffer originale nell'apposita variabile */
+                    bufferoriginale = audioContext.createBuffer(1, lunghezzaBuffer, SampleRate);
+                    bufferoriginale.copyToChannel(b, 0);
 
-                    const pulSpezzaBattute = CreaElemento('div', ID_Opzioni + 'pulSpezzaBattute', divTrattamentoAudio_id, strSpezzaBattute); pulSpezzaBattute.className = "btn btn-default"; pulSpezzaBattute.dataset.RiferimentoRegistrazione = RiferimentoRegistrazione; pulSpezzaBattute.setAttribute('title', strSpezzaBattute_spiegazione);
-                    pulSpezzaBattute.onclick = async (e) => {
-                        divVetro.iStyle({display: "inline", opacity: 0});
-                        const pulsante = e.currentTarget, Numero = pulsante.dataset.RiferimentoRegistrazione, da = DatiAudioRegistrato[Numero], b = da.buffer.getChannelData(0), SampleRate = da.buffer.sampleRate, lunghezzaBufferConsiderata = da.taglioFinale * SampleRate, SogliaAttacco = SpezzaBattute.SogliaAttaccoDB, LimiteSecondiSogliaAttacco = SpezzaBattute.SecondiSogliaAttacco * SampleRate, LimiteSecondiSogliaTermine = SpezzaBattute.SecondiSogliaTermine * SampleRate, SogliaRiposo = SampleRate * 60;
-                        var Attacco = true, attacchi = [];
+                    CentraOndaSonora(b);
+                    
+                    await pausa(100);
 
-                        /* Inizializzazione interfaccia */
-                        StoppaAutomaticamenteAscoltoInSolo();
-                        pulsante.abilita(false);
-                        pulsante.iStyle({border: "none", color: "black"});
-                        pulsante.innerHTML = "<span class='fa fa-spin fa-spinner'></span> " + strInElaborazione;
-
-                        /* Crea un array con alternati inizio e fine battuta. Gli elementi pari sono l'attacco e gli elementi dispari sono la fine della battuta. */
-                        var contSogliaNonRaggiunta = LimiteSecondiSogliaTermine;
-                        for (let I = da.taglioIniziale * SampleRate; I < lunghezzaBufferConsiderata; I++) {
-                            const sogliasuperata = ((Math.abs(b[I]) > SogliaAttacco) || (Math.abs(b[(+I) + (+LimiteSecondiSogliaAttacco)]) > SogliaAttacco));
+                    /* Riduce o annulla il rumore nei punti in cui non c'è il parlato (se l'opzione è attiva e se il volume della clip non è troppo alto: in quest'ultimo caso potrebbe voler dire che la clip è stata registrata ad un volume sotto soglia) */
+                    if (RiduzioneRumore.ApplicareSogliaRumore && (GuadagnoPrincipale[Numero].gain.value < 19)) {
+                        var contSogliaNonRaggiunta = LimiteSecondiSogliaRumoreTermine;
+                        const sogliarumore = TrattamentoClip.AutoTaglioIniziale.SogliaDB;
+                        for (let I = 0; I < lunghezzaBuffer; I++) {
+                            const sogliasuperata = ((Math.abs(b[I]) > sogliarumore) || (Math.abs(b[(+I) + (+LimiteSecondiSogliaRumoreAttacco)]) > sogliarumore));
                             contSogliaNonRaggiunta = ++contSogliaNonRaggiunta * !sogliasuperata;
-                            const condizioneraggiunta = ((sogliasuperata) || (contSogliaNonRaggiunta < LimiteSecondiSogliaTermine));
-                            if (condizioneraggiunta) {if (Attacco) {Attacco = false; attacchi.push(I / SampleRate);}} else {if (!Attacco) {Attacco = true; attacchi.push(I / SampleRate);}}
-                            (((I % SogliaRiposo) == 0) && (await pausa(10)));
+                            const condizioneraggiunta = ((sogliasuperata) || (contSogliaNonRaggiunta < LimiteSecondiSogliaRumoreTermine));
+                            b[I] *= (condizioneraggiunta + (RiduzioneRumore.GainRumore * !condizioneraggiunta));
                         }
-
-                        const NumeroAttacchi = attacchi.length;
-
-                        if (NumeroAttacchi > 1) {
-                            const casellaTaglioIniziale = document.getElementById(ID_Opzioni + 'TabellaOpzioniRigaTaglioInizialeCasella'); casellaTaglioIniziale.value = attacchi[0]; casellaTaglioIniziale.dispatchEvent(ev_cambiamento);
-                            const casellaTaglioFinale = document.getElementById(ID_Opzioni + 'TabellaOpzioniRigaTaglioFinaleCasella'); casellaTaglioFinale.value = attacchi[1]; casellaTaglioFinale.dispatchEvent(ev_cambiamento);
-                            VisualizzaEffettiAudio(Numero);
-                            AggiornaRiproduzioneClip(Numero);
-                            AggiornaAudioDaAscoltare(da);
-                            if (NumeroAttacchi > 2) {
-                                let UltimaNonConsiderarla = false;
-                                for(A = 2; A < NumeroAttacchi; A += 2) {
-                                    const SecondiAttacco = attacchi[A], SecondiStacco = attacchi[+A + 1] || (lunghezzaBufferConsiderata / SampleRate); // l'ultima battuta potrebbe non avere lo stacco, in questo caso si prende la fine del taglio originale della clip. Se però quest'ultimo segmento è troppo piccolo, non lo crea e salta al termine
-                                    if ((SecondiStacco - SecondiAttacco) > SpezzaBattute.SecondiTaglioMinimo) {
-                                        DuplicaClip(Numero, (ClipNuova) => {
-                                            ClipNuova.taglioIniziale = SecondiAttacco; ClipNuova.taglioFinale = SecondiStacco; SelezionaESpostaELT(ClipNuova.numero); VisualizzazioneGraficaTaglioClip(ClipNuova.numero); VisualizzaEffettiAudio(ClipNuova.numero); AggiornaAudioDaAscoltare(ClipNuova); NuoveClipCreate.push(ClipNuova);
-                                            if (NuoveClipCreate.length >= (NumeroAttacchi / 2) - 1 - UltimaNonConsiderarla) {SuddivisioneInBattuteEffettuata();}
-                                        });
-                                    } else {
-                                        UltimaNonConsiderarla = true;
-                                        if (NumeroAttacchi == 3) {TagliataSingolaBattuta();} // Se ha trovato solo due battute e l'ultima è troppo corta, conclude il processo.
-                                    }
-                                }
-                            } else {
-                                TagliataSingolaBattuta();
-                            }
-                        } else {
-                            Messaggio(strSpezzaBattute_battutenontrovate);
-                            Riattiva();
-                        }
-
-                        function TagliataSingolaBattuta() {
-                            Messaggio(strSpezzaBattute_battutatagliata, "OK");
-                            Riattiva();
-                        }
-
-                        function SuddivisioneInBattuteEffettuata() {
-                            Riattiva();
-                            document.getElementById(ID_Opzioni).dataset.nonmodificareselezionemultipla = "1";
-                            setTimeout(() => {Messaggio(strSpezzaBattute_battutesuddivise, "OK");}, 1000);
-                        }
-
-                        function Riattiva() {
-                            pulsante.innerHTML = strSpezzaBattute;
-                            pulsante.style.border = "";
-                            pulsante.abilita(true);
-                            divVetro.style.display = "none";
-                        }
+                        await pausa(100);
                     }
+
+                    const bloburl = URL.createObjectURL(new Blob([audiobufferToWav(b, SampleRate, {float32: true, notrattamento: true})]));
+                    ApriFinestra({currentTarget: {dataset: {larghezza: "300px", altezza: "300px", link: "TrattamentoAudio_RiduzioneRumore.php?N=" + encodeURIComponent(da.NumeroUnivoco) + "&Percorso=" + encodeURIComponent(bloburl) + "&Guadagno=" + GuadagnoPrincipale[da.numero].gain.value + "&TaglioIniziale=" + da.taglioIniziale + "&TaglioFinale=" + da.taglioFinale}}});
+
+                    const nomefile = bloburl.slice(bloburl.lastIndexOf('/') + 1) + "." + formatoQualitaAlta;
+
+                    function VerificaTermineProcesso() {
+                        AJAX("TrattamentoAudio_VerificaFile.php", "NomeFile=" + encodeURIComponent(nomefile), (Dati) => {
+                            if (Dati.Esiste) {
+                                CaricaAudio(0, {Registrazione: Dati.PercorsoCompleto}, 'arraybuffer', 
+                                    (Contenuto) => {
+                                        SelezioneNuovoBuffer(Contenuto);
+                                        AJAX("TrattamentoAudio_EliminaFile.php", "NomeFile=" + encodeURIComponent(nomefile), "", "", "", true);
+                                        URL.revokeObjectURL(bloburl);
+                                    }
+                                );
+                            } else {
+                                setTimeout(VerificaTermineProcesso, 1000);
+                            }
+                        }, "", "", true);
+                    }
+
+                    setTimeout(VerificaTermineProcesso, 1000);
+                };
+
+            } else {
+                pulRiduciRumore.innerHTML = strRiduzioneRumore_effettuato;
+                pulRiduciRumore.iStyle({border: "none", pointerEvents: "none"});
+                pulRiduciRumore.dataset.riduzionerumoreapplicata = 1;
+            }
+
+            CreaElemento('span', ID_Opzioni + 'spaziotrattamentoaudio', divTrattamentoAudio_id, ' ');
+
+            const pulSpezzaBattute = CreaElemento('div', ID_Opzioni + 'pulSpezzaBattute', divTrattamentoAudio_id, strSpezzaBattute); pulSpezzaBattute.className = "btn btn-default"; pulSpezzaBattute.dataset.RiferimentoRegistrazione = RiferimentoRegistrazione; pulSpezzaBattute.setAttribute('title', strSpezzaBattute_spiegazione);
+            pulSpezzaBattute.onclick = async (e) => {
+                divVetro.iStyle({display: "inline", opacity: 0});
+                const pulsante = e.currentTarget, Numero = pulsante.dataset.RiferimentoRegistrazione, da = DatiAudioRegistrato[Numero], b = da.buffer.getChannelData(0), SampleRate = da.buffer.sampleRate, lunghezzaBufferConsiderata = da.taglioFinale * SampleRate, SogliaAttacco = SpezzaBattute.SogliaAttaccoDB, LimiteSecondiSogliaAttacco = SpezzaBattute.SecondiSogliaAttacco * SampleRate, LimiteSecondiSogliaTermine = SpezzaBattute.SecondiSogliaTermine * SampleRate, SogliaRiposo = SampleRate * 60;
+                var Attacco = true, attacchi = [];
+
+                /* Inizializzazione interfaccia */
+                StoppaAutomaticamenteAscoltoInSolo();
+                pulsante.abilita(false);
+                pulsante.iStyle({border: "none", color: "black"});
+                pulsante.innerHTML = "<span class='fa fa-spin fa-spinner'></span> " + strInElaborazione;
+
+                /* Crea un array con alternati inizio e fine battuta. Gli elementi pari sono l'attacco e gli elementi dispari sono la fine della battuta. */
+                var contSogliaNonRaggiunta = LimiteSecondiSogliaTermine;
+                for (let I = da.taglioIniziale * SampleRate; I < lunghezzaBufferConsiderata; I++) {
+                    const sogliasuperata = ((Math.abs(b[I]) > SogliaAttacco) || (Math.abs(b[(+I) + (+LimiteSecondiSogliaAttacco)]) > SogliaAttacco));
+                    contSogliaNonRaggiunta = ++contSogliaNonRaggiunta * !sogliasuperata;
+                    const condizioneraggiunta = ((sogliasuperata) || (contSogliaNonRaggiunta < LimiteSecondiSogliaTermine));
+                    if (condizioneraggiunta) {if (Attacco) {Attacco = false; attacchi.push(I / SampleRate);}} else {if (!Attacco) {Attacco = true; attacchi.push(I / SampleRate);}}
+                    (((I % SogliaRiposo) == 0) && (await pausa(10)));
+                }
+
+                const NumeroAttacchi = attacchi.length;
+
+                if (NumeroAttacchi > 1) {
+                    const casellaTaglioIniziale = document.getElementById(ID_Opzioni + 'TabellaOpzioniRigaTaglioInizialeCasella'); casellaTaglioIniziale.value = attacchi[0]; casellaTaglioIniziale.dispatchEvent(ev_cambiamento);
+                    const casellaTaglioFinale = document.getElementById(ID_Opzioni + 'TabellaOpzioniRigaTaglioFinaleCasella'); casellaTaglioFinale.value = attacchi[1]; casellaTaglioFinale.dispatchEvent(ev_cambiamento);
+                    VisualizzaEffettiAudio(Numero);
+                    AggiornaRiproduzioneClip(Numero);
+                    AggiornaAudioDaAscoltare(da);
+                    if (NumeroAttacchi > 2) {
+                        let UltimaNonConsiderarla = false;
+                        for(A = 2; A < NumeroAttacchi; A += 2) {
+                            const SecondiAttacco = attacchi[A], SecondiStacco = attacchi[+A + 1] || (lunghezzaBufferConsiderata / SampleRate); // l'ultima battuta potrebbe non avere lo stacco, in questo caso si prende la fine del taglio originale della clip. Se però quest'ultimo segmento è troppo piccolo, non lo crea e salta al termine
+                            if ((SecondiStacco - SecondiAttacco) > SpezzaBattute.SecondiTaglioMinimo) {
+                                DuplicaClip(Numero, (ClipNuova) => {
+                                    ClipNuova.taglioIniziale = SecondiAttacco; ClipNuova.taglioFinale = SecondiStacco; SelezionaESpostaELT(ClipNuova.numero); VisualizzazioneGraficaTaglioClip(ClipNuova.numero); VisualizzaEffettiAudio(ClipNuova.numero); AggiornaAudioDaAscoltare(ClipNuova); NuoveClipCreate.push(ClipNuova);
+                                    if (NuoveClipCreate.length >= (NumeroAttacchi / 2) - 1 - UltimaNonConsiderarla) {SuddivisioneInBattuteEffettuata();}
+                                });
+                            } else {
+                                UltimaNonConsiderarla = true;
+                                if (NumeroAttacchi == 3) {TagliataSingolaBattuta();} // Se ha trovato solo due battute e l'ultima è troppo corta, conclude il processo.
+                            }
+                        }
+                    } else {
+                        TagliataSingolaBattuta();
+                    }
+                } else {
+                    Messaggio(strSpezzaBattute_battutenontrovate);
+                    Riattiva();
+                }
+
+                function TagliataSingolaBattuta() {
+                    Messaggio(strSpezzaBattute_battutatagliata, "OK");
+                    Riattiva();
+                }
+
+                function SuddivisioneInBattuteEffettuata() {
+                    Riattiva();
+                    document.getElementById(ID_Opzioni).dataset.nonmodificareselezionemultipla = "1";
+                    setTimeout(() => {Messaggio(strSpezzaBattute_battutesuddivise, "OK");}, 1000);
+                }
+
+                function Riattiva() {
+                    pulsante.innerHTML = strSpezzaBattute;
+                    pulsante.style.border = "";
+                    pulsante.abilita(true);
+                    divVetro.style.display = "none";
+                }
+            }
 
         if (!datiAudio.buffer) {pulAscolta.abilita(false); (!pulRiduciRumore.dataset.riduzionerumoreapplicata && pulRiduciRumore.abilita(false)); pulSpezzaBattute.abilita(false); pulAscolta.innerHTML = " <span class='fa fa-spin fa-spinner'></span> " + strCaricamento; CaricaBufferAudio(RiferimentoRegistrazione, () => {if (pulAscolta) {PulAscoltaPosizioneDefault(pulAscolta); pulAscolta.abilita(true); (!pulRiduciRumore.dataset.riduzionerumoreapplicata && pulRiduciRumore.abilita(true)); pulSpezzaBattute.abilita(true);} RidisegnaOndaSonora(RiferimentoRegistrazione);});}
         datiAudio.nonscaricarebuffer = true;
