@@ -4193,6 +4193,7 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
                 const Opzione = e.currentTarget, NomeOpzione = Opzione.dataset.nomeopzione, DatiOpzione = datiAudio.opzioniRestauroBuffer[NomeOpzione];
                 datiAudio.opzioniRestauroBuffer[NomeOpzione].attivo = !DatiOpzione.attivo;
                 AggiornaVisualizzazioneOpzioni();
+                EffettuaRestauroBuffer();
             }
 
             /* Modifica interfaccia */
@@ -4233,9 +4234,6 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
             AggiornaVisualizzazioneOpzioni();
 
             SelezioneBufferAudio(CreaAudioBufferDaDati(audioContext, r.y, datiAudio.buffer.sampleRate), pulRestauroBuffer);
-
-            pulRestauroBuffer.innerHTML = "<span class='fa fa-check' style='color: green;'></span> " + strRestauroBuffer;
-            pulRestauroBuffer.abilita(true);
         }
 
         const divTrattamentoAudio_id = ID_Opzioni + 'divTrattamentoAudio';
