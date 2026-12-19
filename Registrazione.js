@@ -4168,9 +4168,9 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
             }).catch((err) => {console.log("Errore nuovo audio", err); pulsante.innerHTML = strRiduzioneRumore_errore; divVetro.style.display = "none";});
         }
 
-        async function EffettuaRestauroBuffer(Numero, opz) {
-            const datiAudio = DatiAudioRegistrato[Numero];
-            AnalizzaParlato(Numero);
+        async function EffettuaRestauroBuffer(opz) {
+            const datiAudio = DatiAudioRegistrato[RiferimentoRegistrazione];
+            AnalizzaParlato(RiferimentoRegistrazione);
             const P = datiAudio.parametriAudioAnalizzato;
             
             if (!bufferoriginale) {bufferoriginale = datiAudio.buffer.getChannelData(0);}
