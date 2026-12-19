@@ -4186,7 +4186,7 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
         }
 
         const divTrattamentoAudio_id = ID_Opzioni + 'divTrattamentoAudio';
-        CreaNuoviElementi([divOpzioniVarie_id, ['div', {id: divTrattamentoAudio_id, className: "btn"}, {cursor: "auto", width: "fit-content", whiteSpace: "break-spaces"}],, ['fieldset'],, ['legend', {textContent: strTrattamentoAudio}, {fontSize: "16px"}]]);
+        const SezioneTrattamentoAudio = CreaNuoviElementi([divOpzioniVarie_id, ['div', {id: divTrattamentoAudio_id, className: "btn"}, {cursor: "auto", width: "fit-content", whiteSpace: "break-spaces"}],, ['fieldset'],, ['legend', {textContent: strTrattamentoAudio}, {fontSize: "16px"}]])[0];
 
             const pulRestauroBuffer = CreaNuoviElementi(divTrattamentoAudio_id, ['div', {id: ID_Opzioni + 'pulRestauroBuffer', className: "btn btn-default", textContent: strRestauroBuffer, onclick: EffettuaRestauroBuffer}])[0];
 
@@ -4326,7 +4326,7 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
                 }
             }
 
-        if (!datiAudio.buffer) {pulAscolta.abilita(false); (!pulRiduciRumore.dataset.riduzionerumoreapplicata && pulRiduciRumore.abilita(false)); pulSpezzaBattute.abilita(false); pulAscolta.innerHTML = " <span class='fa fa-spin fa-spinner'></span> " + strCaricamento; CaricaBufferAudio(RiferimentoRegistrazione, () => {if (pulAscolta) {PulAscoltaPosizioneDefault(pulAscolta); pulAscolta.abilita(true); (!pulRiduciRumore.dataset.riduzionerumoreapplicata && pulRiduciRumore.abilita(true)); pulSpezzaBattute.abilita(true);} RidisegnaOndaSonora(RiferimentoRegistrazione);});}
+        if (!datiAudio.buffer) {pulAscolta.abilita(false); SezioneTrattamentoAudio.abilita(false); pulAscolta.innerHTML = " <span class='fa fa-spin fa-spinner'></span> " + strCaricamento; CaricaBufferAudio(RiferimentoRegistrazione, () => {if (pulAscolta) {PulAscoltaPosizioneDefault(pulAscolta); pulAscolta.abilita(true); SezioneTrattamentoAudio.abilita(true);} RidisegnaOndaSonora(RiferimentoRegistrazione);});}
         datiAudio.nonscaricarebuffer = true;
                         
                 /* Commenti */
