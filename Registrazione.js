@@ -4208,7 +4208,6 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
             console.log("prima AnalizzaParlato");
             /* Acquisisce le proprietà dell'audio */
             await AnalizzaParlato(RiferimentoRegistrazione);
-            const P = datiAudio.parametriAudioAnalizzato;
             
             console.log("prima MemorizzaBufferOriginale");
             /* Memorizza il buffer originale */
@@ -4216,7 +4215,11 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
 
             console.log("prima assegnazione opzioniRestauroBuffer");
             /* La prima volta memorizza le opzioni di default */
-            if (!datiAudio.opzioniRestauroBuffer) {datiAudio.opzioniRestauroBuffer = RESTAURO_DEFAULT; datiAudio.opzioniRestauroBuffer.passaAlto = {attivo: true, f: P.hpfFreq}; datiAudio.opzioniRestauroBuffer.eq = {attivo: true, bande: P.eqSettings, intensita: 1};}
+            if (!datiAudio.opzioniRestauroBuffer) {
+                datiAudio.opzioniRestauroBuffer = RESTAURO_DEFAULT;
+                const FiltroPassaAlto = datiAudio.opzioniRestauroBuffer.passaAlto; FiltroPassaAlto.attivo = true; FiltroPassaAlto.f = datiAudio.parametriAudioAnalizzato.hpfFreq;
+                const Equalizzatore = datiAudio.opzioniRestauroBuffer.eq; Equalizzatore.attivo = true; Equalizzatore.bande = datiAudio.parametriAudioAnalizzato.eqSettings
+            }
 
             console.log("prima di pausa");
             await pausa(100);
