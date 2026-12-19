@@ -4198,7 +4198,7 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
 
             /* Modifica interfaccia */
             pulRestauroBuffer.innerHTML = "<span class='fa fa-spin fa-spinner'></span> " + strInElaborazione;
-            pulRestauroBuffer.iStyle({border: "none"});
+            pulRestauroBuffer.iStyle({border: "none", color: "black"});
             pulRestauroBuffer.abilita(false);
             pulRiduciRumore.style.display = "none";
             pulSpezzaBattute.style.display = "none";
