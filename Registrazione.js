@@ -4446,7 +4446,7 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
                     RiassegnaBufferOriginale();
 
                     /* Chiude la finestra */
-                    OpzioniClip(RiferimentoRegistrazione, false, true, (AudioTrattatoSelezionato? () => {SostituisciClipConNuovoBuffer(da, buffernuovo, {RicalcolaDurata: false, MessaggioCaricamento: strSalvataggioInCorsoClipTrattata, MessaggioOK: strClipTrattataSalvata}); setTimeout(() => {ComparsaBarraCaricamento(); Messaggio(strSalvataggioInCorsoClipTrattata, "OK");}, 100);} : () => {}));
+                    OpzioniClip(RiferimentoRegistrazione, false, true, (AudioTrattatoSelezionato? () => {SostituisciClipConNuovoBuffer(da, buffernuovo, {RicalcolaDurata: false, MessaggioCaricamento: strSalvataggioInCorsoClipTrattata, MessaggioOK: strClipTrattataSalvata}); /* setTimeout(() => {ComparsaBarraCaricamento(); Messaggio(strSalvataggioInCorsoClipTrattata, "OK");}, 100); */} : () => {}));
                     // AJAX("TrattamentoAudio_ClonaClip.php", CreaParametri({N: da.NumeroUnivoco, Registrazione: new File([NuovoAudioTrattato], "NuovaRegistrazione." + formatoQualitaAlta)}), () => {setTimeout(AggiornaClip, 100);}, strSalvataggioInCorsoClipTrattata, strClipTrattataSalvata, true, true); setTimeout(() => {ComparsaBarraCaricamento(); Messaggio(strSalvataggioInCorsoClipTrattata, "OK");}, 100);} : () => {}));
                 });
 
