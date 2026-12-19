@@ -2335,19 +2335,20 @@ function SostituisciRegistrazione(datiAudioDaSostituire, PercorsoRegistrazione) 
             console.log("Letto contenuto file");
             audioContext.decodeAudioData(Contenuto).then(async function (BufferAudio) {
                 console.log("Decodificato in buffer audio");
-                SostituisciClipConNuovoBuffer(BufferAudio, datiAudioDaSostituire);
+                SostituisciClipConNuovoBuffer(BufferAudio, datiAudioDaSostituire, {RicalcolaDurata: true});
             }).catch(err => console.log(err));
         }
     );
 }
 
-async function SostituisciClipConNuovoBuffer(datiAudioDaSostituire, BufferAudio, MessaggioCaricamento = "", MessaggioOK = "") {
+async function SostituisciClipConNuovoBuffer(datiAudioDaSostituire, BufferAudio, opz = {}) {
+    const {RicalcolaDurata = false, MessaggioCaricamento = "", MessaggioOK = ""} = opz;
     const buffer = BufferAudio.getChannelData(0), SampleRate = BufferAudio.sampleRate;
     console.log("Inizio elaborazione file flac");
     const FileFlac = await audioBufferToFlac(buffer, SampleRate);
     const OndaSonora = await CreaOndaSonoraPNG(buffer);
     console.log("Creata onda sonora", OndaSonora);
-    AJAX("SostituisciClip.php", CreaParametri({N: datiAudioDaSostituire.NumeroUnivoco, Registrazione: new File(FileFlac, "RegistrazioneInviata"), OndaSonora: new File([OndaSonora], "OndaSonora"), Formato: "flac"}), () => {AggiornaClip();}, MessaggioCaricamento, MessaggioOK, true, true);
+    AJAX("SostituisciClip.php", CreaParametri({N: datiAudioDaSostituire.NumeroUnivoco, Registrazione: new File(FileFlac, "RegistrazioneInviata"), OndaSonora: new File([OndaSonora], "OndaSonora"), Formato: "flac", RicalcolaDurata: RicalcolaDurata}), () => {AggiornaClip();}, MessaggioCaricamento, MessaggioOK, true, true);
 }
 
 function PlayPausa() {
@@ -4441,13 +4442,11 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
                     const da = DatiAudioRegistrato[RiferimentoRegistrazione], AudioTrattatoSelezionato = (ELTDaModificare.length == 1) && (AudioTrattato = document.getElementById(ID_Opzioni + "inputAudioTrattato")) && (AudioTrattato.checked) && (buffernuovo);
                     e.currentTarget.textContent = strAttenderePrego;
                     AggiornaModificheClip();
-                    /* Se è stato selezionato l'audio trattato, mette la clip corrente nel cestino in quanto verrà sostituita dalla nuova */
-                    ((AudioTrattatoSelezionato) && (da.Rimosso = true));
                     /* In ogni caso, riassegna alla clip corrente (e a tutte quelle con lo stesso nome del file) il buffer originale */
                     RiassegnaBufferOriginale();
 
                     /* Chiude la finestra */
-                    OpzioniClip(RiferimentoRegistrazione, false, true, (AudioTrattatoSelezionato? () => {SostituisciClipConNuovoBuffer(da, buffernuovo, strSalvataggioInCorsoClipTrattata, strClipTrattataSalvata); setTimeout(() => {ComparsaBarraCaricamento(); Messaggio(strSalvataggioInCorsoClipTrattata, "OK");}, 100);} : () => {}));
+                    OpzioniClip(RiferimentoRegistrazione, false, true, (AudioTrattatoSelezionato? () => {SostituisciClipConNuovoBuffer(da, buffernuovo, {RicalcolaDurata: false, MessaggioCaricamento: strSalvataggioInCorsoClipTrattata, MessaggioOK: strClipTrattataSalvata}); setTimeout(() => {ComparsaBarraCaricamento(); Messaggio(strSalvataggioInCorsoClipTrattata, "OK");}, 100);} : () => {}));
                     // AJAX("TrattamentoAudio_ClonaClip.php", CreaParametri({N: da.NumeroUnivoco, Registrazione: new File([NuovoAudioTrattato], "NuovaRegistrazione." + formatoQualitaAlta)}), () => {setTimeout(AggiornaClip, 100);}, strSalvataggioInCorsoClipTrattata, strClipTrattataSalvata, true, true); setTimeout(() => {ComparsaBarraCaricamento(); Messaggio(strSalvataggioInCorsoClipTrattata, "OK");}, 100);} : () => {}));
                 });
 
