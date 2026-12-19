@@ -4146,7 +4146,7 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
 
 
         /*** Trattamento audio ***/
-        function SelezioneNuovoBuffer(NuovoBuffer) {
+        function SelezioneNuovoBuffer(NuovoBuffer, pulsante) {
             NuovoAudioTrattato = NuovoBuffer.slice();
             audioContext.decodeAudioData(Contenuto).then((buffernuovo) => {
                 function SelezionaAudio(e) {
@@ -4182,7 +4182,7 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
 
             datiAudio.parametriAudioAnalizzato = false;
 
-            SelezioneNuovoBuffer(r.y);
+            SelezioneNuovoBuffer(r.y, pulRestauroBuffer);
         }
 
         const divTrattamentoAudio_id = ID_Opzioni + 'divTrattamentoAudio';
@@ -4233,7 +4233,7 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
                             if (Dati.Esiste) {
                                 CaricaAudio(0, {Registrazione: Dati.PercorsoCompleto}, 'arraybuffer', 
                                     (Contenuto) => {
-                                        SelezioneNuovoBuffer(Contenuto);
+                                        SelezioneNuovoBuffer(Contenuto, pulsante);
                                         AJAX("TrattamentoAudio_EliminaFile.php", "NomeFile=" + encodeURIComponent(nomefile), "", "", "", true);
                                         URL.revokeObjectURL(bloburl);
                                     }
