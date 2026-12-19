@@ -4196,7 +4196,7 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
             function AttivaDisattivaOpzione(e) {
                 const Opzione = e.currentTarget, NomeOpzione = Opzione.dataset.nomeopzione, DatiOpzione = datiAudio.opzioniRestauroBuffer[NomeOpzione];
                 datiAudio.opzioniRestauroBuffer[NomeOpzione].attivo = !DatiOpzione.attivo;
-                const span = document.createElement('span'); span.className = "fa fa-spin fa-spinner"; Opzione.insertAdjacentElement('afterstart', span);
+                const span = document.createElement('span'); span.className = "fa fa-spin fa-spinner"; Opzione.insertAdjacentElement('afterbegin', span);
                 EffettuaRestauroBuffer();
             }
 
