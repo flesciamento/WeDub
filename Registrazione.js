@@ -4204,9 +4204,9 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
             if (bufferoriginale) {datiAudio.buffer = bufferoriginale;}
 
             console.log("prima AnalizzaParlato");
-            /* Acquisisce le proprietà dell'audio */
+            /* Acquisisce le proprietà dell'audio 
             AnalizzaParlato(RiferimentoRegistrazione);
-            const P = datiAudio.parametriAudioAnalizzato;
+            const P = datiAudio.parametriAudioAnalizzato;*/
             
             console.log("prima MemorizzaBufferOriginale");
             /* Memorizza il buffer originale */
