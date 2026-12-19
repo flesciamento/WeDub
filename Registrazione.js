@@ -4202,11 +4202,13 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
             console.log("prima bufferoriginale");
             /* Rimette il buffer originale se era già stata effettuata una modifica in precedenza */
             if (bufferoriginale) {datiAudio.buffer = bufferoriginale;}
-
+            
+            await pausa(100);
+            
             console.log("prima AnalizzaParlato");
-            /* Acquisisce le proprietà dell'audio 
+            /* Acquisisce le proprietà dell'audio */
             AnalizzaParlato(RiferimentoRegistrazione);
-            const P = datiAudio.parametriAudioAnalizzato;*/
+            const P = datiAudio.parametriAudioAnalizzato;
             
             console.log("prima MemorizzaBufferOriginale");
             /* Memorizza il buffer originale */
