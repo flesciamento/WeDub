@@ -4229,15 +4229,16 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
             /* La prima volta memorizza le opzioni di default */
             if (!OpzioniRestauroBuffer[datiAudio.ID_Utente]) {
                 OpzioniRestauroBuffer[datiAudio.ID_Utente] = Object.assign({}, RESTAURO_DEFAULT);
-                const FiltroPassaAlto = datiAudio.opzioniRestauroBuffer.passaAlto; FiltroPassaAlto.attivo = true; FiltroPassaAlto.f = datiAudio.parametriAudioAnalizzato.hpfFreq;
-                const Equalizzatore = datiAudio.opzioniRestauroBuffer.eq; Equalizzatore.attivo = true; Equalizzatore.bande = datiAudio.parametriAudioAnalizzato.eqSettings
+                const opzioni_restauro_utente = OpzioniRestauroBuffer[datiAudio.ID_Utente];
+                const FiltroPassaAlto = opzioni_restauro_utente.passaAlto; FiltroPassaAlto.attivo = true; FiltroPassaAlto.f = datiAudio.parametriAudioAnalizzato.hpfFreq;
+                const Equalizzatore = opzioni_restauro_utente.eq; Equalizzatore.attivo = true; Equalizzatore.bande = datiAudio.parametriAudioAnalizzato.eqSettings;
             }
 
             console.log("prima di pausa");
             await pausa(100);
 
             /* Avvia l'elaborazione */
-            const r = await RestauraBufferInWorker(datiAudio.buffer, datiAudio.opzioniRestauroBuffer, (fase, perc) => {pulRestauroBuffer.textContent = ((perc * 100) | 0) + "% - " + fase;});
+            const r = await RestauraBufferInWorker(datiAudio.buffer, OpzioniRestauroBuffer[datiAudio.ID_Utente], (fase, perc) => {pulRestauroBuffer.textContent = ((perc * 100) | 0) + "% - " + fase;});
             console.log(r.info);
             
             AggiornaVisualizzazioneOpzioni();
