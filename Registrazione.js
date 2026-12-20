@@ -4160,7 +4160,7 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
         }
 
         function SelezioneBufferAudio(NuovoBufferAudio, pulsante) {
-            buffernuovo = NuovoBufferAudio.slice();
+            buffernuovo = NuovoBufferAudio;
 
             function SelezionaAudio(e) {
                 StoppaAutomaticamenteAscoltoInSolo();
