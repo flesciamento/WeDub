@@ -4188,12 +4188,12 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
         async function EffettuaRestauroBuffer() {
             function AggiornaVisualizzazioneOpzioni() {
                 ContenitoreOpzioniRestauroBuffer.textContent = "";
-                const NomiOpzioni = Object.keys(OpzioniRestauroBuffer[datiAudio.ID_Utente]), totOpzioni = NomiOpzioni.length, OpzioniRestauroBuffer = [ContenitoreOpzioniRestauroBuffer];
+                const NomiOpzioni = Object.keys(OpzioniRestauroBuffer[datiAudio.ID_Utente]), totOpzioni = NomiOpzioni.length, PulsantiOpzioniRestauroBuffer = [ContenitoreOpzioniRestauroBuffer];
                 for(let I = 0; I < totOpzioni; I++) {
                     const NomeOpzione = NomiOpzioni[I], DatiOpzione = OpzioniRestauroBuffer[datiAudio.ID_Utente][NomeOpzione];
-                    OpzioniRestauroBuffer.push(['div', {className: "btn btn-sm btn-" + (DatiOpzione.attivo ? "warning" : "default"), textContent: DatiOpzione.NomeInterfaccia, onclick: AttivaDisattivaOpzione}, {}, {nomeopzione: NomeOpzione}]);
+                    PulsantiOpzioniRestauroBuffer.push(['div', {className: "btn btn-sm btn-" + (DatiOpzione.attivo ? "warning" : "default"), textContent: DatiOpzione.NomeInterfaccia, onclick: AttivaDisattivaOpzione}, {}, {nomeopzione: NomeOpzione}]);
                 }
-                CreaNuoviElementi(OpzioniRestauroBuffer);
+                CreaNuoviElementi(PulsantiOpzioniRestauroBuffer);
             }
 
             function AttivaDisattivaOpzione(e) {
