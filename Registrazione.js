@@ -4183,7 +4183,7 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
                 pulAudioTrattato.click();
             }
 
-            divVetro.style.display = "none";
+            setTimeout(() => {divVetro.style.display = "none";}, 100);
         }
 
         async function EffettuaRestauroBuffer() {
@@ -4205,8 +4205,8 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
             }
 
             /* Modifica interfaccia */
+            divVetro.iStyle({display: "inline", opacity: 0});
             pulRestauroBuffer.innerHTML = "<span class='fa fa-spin fa-spinner'></span> " + strInElaborazione;
-            SezioneTrattamentoAudio.abilita(false);
             pulRestauroBuffer.abilita(false);
             pulRestauroBuffer.iStyle({border: "none", color: ""});
             pulRiduciRumore.style.display = "none";
@@ -4232,7 +4232,7 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
                 OpzioniRestauroBuffer[datiAudio.ID_Utente] = JSON.parse(JSON.stringify(RESTAURO_DEFAULT));
                 const opzioni_restauro_utente = OpzioniRestauroBuffer[datiAudio.ID_Utente];
                 const FiltroPassaAlto = opzioni_restauro_utente.passaAlto; FiltroPassaAlto.attivo = true; FiltroPassaAlto.f = datiAudio.parametriAudioAnalizzato.hpfFreq;
-                const Equalizzatore = opzioni_restauro_utente.eq; Equalizzatore.attivo = true; Equalizzatore.bande = datiAudio.parametriAudioAnalizzato.eqSettings;
+                const Equalizzatore = opzioni_restauro_utente.eq; Equalizzatore.attivo = false; Equalizzatore.bande = datiAudio.parametriAudioAnalizzato.eqSettings;
             }
 
             console.log("prima di pausa");
@@ -4245,8 +4245,6 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
             AggiornaVisualizzazioneOpzioni();
 
             SelezioneBufferAudio(CreaAudioBufferDaDati(audioContext, r.y, datiAudio.buffer.sampleRate), pulRestauroBuffer);
-
-            SezioneTrattamentoAudio.abilita(true);
         }
 
         const divTrattamentoAudio_id = ID_Opzioni + 'divTrattamentoAudio';
