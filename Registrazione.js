@@ -4188,17 +4188,17 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
         async function EffettuaRestauroBuffer() {
             function AggiornaVisualizzazioneOpzioni() {
                 ContenitoreOpzioniRestauroBuffer.textContent = "";
-                const NomiOpzioni = Object.keys(datiAudio.opzioniRestauroBuffer), totOpzioni = NomiOpzioni.length, OpzioniRestauroBuffer = [ContenitoreOpzioniRestauroBuffer];
+                const NomiOpzioni = Object.keys(OpzioniRestauroBuffer[datiAudio.ID_Utente]), totOpzioni = NomiOpzioni.length, OpzioniRestauroBuffer = [ContenitoreOpzioniRestauroBuffer];
                 for(let I = 0; I < totOpzioni; I++) {
-                    const NomeOpzione = NomiOpzioni[I], DatiOpzione = datiAudio.opzioniRestauroBuffer[NomeOpzione];
+                    const NomeOpzione = NomiOpzioni[I], DatiOpzione = OpzioniRestauroBuffer[datiAudio.ID_Utente][NomeOpzione];
                     OpzioniRestauroBuffer.push(['div', {className: "btn btn-sm btn-" + (DatiOpzione.attivo ? "warning" : "default"), textContent: DatiOpzione.NomeInterfaccia, onclick: AttivaDisattivaOpzione}, {}, {nomeopzione: NomeOpzione}]);
                 }
                 CreaNuoviElementi(OpzioniRestauroBuffer);
             }
 
             function AttivaDisattivaOpzione(e) {
-                const Opzione = e.currentTarget, NomeOpzione = Opzione.dataset.nomeopzione, DatiOpzione = datiAudio.opzioniRestauroBuffer[NomeOpzione];
-                datiAudio.opzioniRestauroBuffer[NomeOpzione].attivo = !DatiOpzione.attivo;
+                const Opzione = e.currentTarget, NomeOpzione = Opzione.dataset.nomeopzione, DatiOpzione = OpzioniRestauroBuffer[datiAudio.ID_Utente][NomeOpzione];
+                DatiOpzione.attivo = !DatiOpzione.attivo;
                 const span = document.createElement('span'); span.className = "fa fa-spin fa-spinner"; Opzione.insertAdjacentElement('afterbegin', span);
                 EffettuaRestauroBuffer();
             }
