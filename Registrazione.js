@@ -4166,6 +4166,7 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
                 StoppaAutomaticamenteAscoltoInSolo();
                 datiAudio.buffer = ((e.currentTarget.value == 0) ? bufferoriginale : buffernuovo);
                 if (ClipInCiclo) {CiclaClip();} else {liAscoltaSoloTaglio.click();}
+                RidisegnaOndaSonora(RiferimentoRegistrazione);
             }
 
             pulsante.innerHTML = "<span class='fa fa-check' style='color: green;'></span> " + strCreazioneCompletata;
