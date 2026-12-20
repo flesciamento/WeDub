@@ -4228,7 +4228,7 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
             console.log("prima assegnazione opzioniRestauroBuffer");
             /* La prima volta memorizza le opzioni di default */
             if (!OpzioniRestauroBuffer[datiAudio.ID_Utente]) {
-                OpzioniRestauroBuffer[datiAudio.ID_Utente] = Object.assign({}, RESTAURO_DEFAULT);
+                OpzioniRestauroBuffer[datiAudio.ID_Utente] = JSON.parse(JSON.stringify(RESTAURO_DEFAULT));
                 const opzioni_restauro_utente = OpzioniRestauroBuffer[datiAudio.ID_Utente];
                 const FiltroPassaAlto = opzioni_restauro_utente.passaAlto; FiltroPassaAlto.attivo = true; FiltroPassaAlto.f = datiAudio.parametriAudioAnalizzato.hpfFreq;
                 const Equalizzatore = opzioni_restauro_utente.eq; Equalizzatore.attivo = true; Equalizzatore.bande = datiAudio.parametriAudioAnalizzato.eqSettings;
