@@ -59,6 +59,8 @@ const formatoQualitaAlta = "flac", formatoQualitaMedia = "flac";
 
 const toolStandard = 0, toolDividiClip = 1, toolEscludiClip = 2, toolMarcatore = 3, puntatoreTool = ["pointer", "url(images/CursoreMouseLineaTemporale_toolDividiClip.png) 8 0, auto", "url(images/CursoreMouseLineaTemporale_toolEscludiClip.png) 8 0, auto", "url(images/CursoreMouseLineaTemporale_toolMarcatore.png) 8 0, auto"], scorciatoieTool = ["KeyG", "KeyX", "KeyM", "KeyF"];
 
+const OpzioniRestauroBuffer = {};
+
 /** @type {MediaStreamAudioSourceNode} la sorgente audio selezionata (il microfono) **/
 var sorgenteAudioSelezionata = false;
 /** @type {AudioWorkletNode} il processo personalizzato di analisi e registrazione audio in RAW **/
@@ -3988,7 +3990,6 @@ function AdattaAltezzaTraccia(Numero) {
 }
 /******************************************/
 
-var buffernuovo = false;
 function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
     const datiAudio = DatiAudioRegistrato[RiferimentoRegistrazione], PartenzaRegistrazione = datiAudio.MinutaggioRegistrazione, LunghezzaRegistrazione = datiAudio.Durata, AudioAttivo = !datiAudio.Rimosso;
     var NuovoAudioTrattato = false, NuoveClipCreate = [], Tabella;
@@ -3999,7 +4000,7 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
     const guadagnoprec = GuadagnoPrincipale[RiferimentoRegistrazione].gain.value;
     const taglioinizialeprec = datiAudio.taglioIniziale, tagliofinaleprec = datiAudio.taglioFinale;
     const effettiprec = datiAudio.effetti, intensitaeffettiprec = datiAudio.intensitaeffetti;
-    var bufferoriginale = false
+    var bufferoriginale = false, buffernuovo = false;
     /******************************************************************************************************/
 
     /** Funzioni per la creazione degli strumenti dell'interfaccia utente **/
@@ -4226,8 +4227,8 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
 
             console.log("prima assegnazione opzioniRestauroBuffer");
             /* La prima volta memorizza le opzioni di default */
-            if (!datiAudio.opzioniRestauroBuffer) {
-                datiAudio.opzioniRestauroBuffer = RESTAURO_DEFAULT;
+            if (!OpzioniRestauroBuffer[datiAudio.ID_Utente]) {
+                OpzioniRestauroBuffer[datiAudio.ID_Utente] = Object.assign({}, RESTAURO_DEFAULT);
                 const FiltroPassaAlto = datiAudio.opzioniRestauroBuffer.passaAlto; FiltroPassaAlto.attivo = true; FiltroPassaAlto.f = datiAudio.parametriAudioAnalizzato.hpfFreq;
                 const Equalizzatore = datiAudio.opzioniRestauroBuffer.eq; Equalizzatore.attivo = true; Equalizzatore.bande = datiAudio.parametriAudioAnalizzato.eqSettings
             }
