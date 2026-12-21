@@ -3992,7 +3992,7 @@ function AdattaAltezzaTraccia(Numero) {
 
 function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
     const datiAudio = DatiAudioRegistrato[RiferimentoRegistrazione], PartenzaRegistrazione = datiAudio.MinutaggioRegistrazione, LunghezzaRegistrazione = datiAudio.Durata, AudioAttivo = !datiAudio.Rimosso;
-    var NuovoAudioTrattato = false, NuoveClipCreate = [], Tabella;
+    var NuoveClipCreate = [], Tabella;
 
     /** Memorizza il valore attuale di tutte le opzioni per poterle ripristinare in caso di annullamento **/
     const Max = Number(totDurataVideoGuida) - Number(LunghezzaRegistrazione), MinutaggioAttuale = new MinutiESecondi(PartenzaRegistrazione), MinutaggioMassimo = new MinutiESecondi(Max);
@@ -4192,9 +4192,10 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
                 const NomiOpzioni = Object.keys(OpzioniRestauroBuffer[datiAudio.ID_Utente]), totOpzioni = NomiOpzioni.length, PulsantiOpzioniRestauroBuffer = [ContenitoreOpzioniRestauroBuffer];
                 for(let I = 0; I < totOpzioni; I++) {
                     const NomeOpzione = NomiOpzioni[I], DatiOpzione = OpzioniRestauroBuffer[datiAudio.ID_Utente][NomeOpzione];
-                    PulsantiOpzioniRestauroBuffer.push(['div', {className: "btn btn-sm btn-" + (DatiOpzione.attivo ? "warning" : "default"), textContent: DatiOpzione.NomeInterfaccia, onclick: AttivaDisattivaOpzione}, {}, {nomeopzione: NomeOpzione}]);
+                    PulsantiOpzioniRestauroBuffer.push(['div', {className: "btn btn-sm btn-" + (DatiOpzione.attivo ? "warning" : "default"), textContent: strRestauroBuffer[NomeOpzione], onclick: AttivaDisattivaOpzione}, {}, {nomeopzione: NomeOpzione}]);
                 }
                 CreaNuoviElementi(PulsantiOpzioniRestauroBuffer);
+                ContenitoreOpzioniRestauroBuffer.style.marginBottom = "10px";
             }
 
             function AttivaDisattivaOpzione(e) {
@@ -4212,34 +4213,25 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
             pulRiduciRumore.style.display = "none";
             pulSpezzaBattute.style.display = "none";
 
-            console.log("prima bufferoriginale");
-            /* Rimette il buffer originale se era già stata effettuata una modifica in precedenza */
-            if (bufferoriginale) {datiAudio.buffer = bufferoriginale;}
+            /* Rimette il buffer originale se era già stata effettuata una modifica in precedenza, altrimenti lo memorizza in copia nell'apposita variabile */
+            if (bufferoriginale) {datiAudio.buffer = bufferoriginale;} else {MemorizzaBufferOriginale();}
             
             await pausa(100);
 
-            console.log("prima AnalizzaParlato");
             /* Acquisisce le proprietà dell'audio */
-            if (!datiAudio.parametriAudioAnalizzato) {await AnalizzaParlato(RiferimentoRegistrazione);}
-            
-            console.log("prima MemorizzaBufferOriginale");
-            /* Memorizza il buffer originale */
-            if (!bufferoriginale) {MemorizzaBufferOriginale();}
+            if (!datiAudio.parametriAudioAnalizzato) {pulRestauroBuffer.innerHTML = "<span class='fa fa-search fa-beat-fade'></span> " + strRestauroBuffer.AnalisiParlato; await AnalizzaParlato(RiferimentoRegistrazione);}
 
-            console.log("prima assegnazione opzioniRestauroBuffer");
             /* La prima volta memorizza le opzioni di default */
             if (!OpzioniRestauroBuffer[datiAudio.ID_Utente]) {
                 OpzioniRestauroBuffer[datiAudio.ID_Utente] = JSON.parse(JSON.stringify(RESTAURO_DEFAULT));
-                const opzioni_restauro_utente = OpzioniRestauroBuffer[datiAudio.ID_Utente];
-                const FiltroPassaAlto = opzioni_restauro_utente.passaAlto; FiltroPassaAlto.attivo = true; FiltroPassaAlto.f = datiAudio.parametriAudioAnalizzato.hpfFreq;
-                const Equalizzatore = opzioni_restauro_utente.eq; Equalizzatore.attivo = false; Equalizzatore.bande = datiAudio.parametriAudioAnalizzato.eqSettings;
+                const FiltroPassaAlto = OpzioniRestauroBuffer[datiAudio.ID_Utente].passaAlto; FiltroPassaAlto.attivo = true; FiltroPassaAlto.f = datiAudio.parametriAudioAnalizzato.hpfFreq;
+                const Equalizzatore   = OpzioniRestauroBuffer[datiAudio.ID_Utente].eq; Equalizzatore.attivo = false; Equalizzatore.bande = datiAudio.parametriAudioAnalizzato.eqSettings;
             }
 
-            console.log("prima di pausa");
             await pausa(100);
 
             /* Avvia l'elaborazione */
-            const r = await RestauraBufferInWorker(datiAudio.buffer, OpzioniRestauroBuffer[datiAudio.ID_Utente], (fase, perc) => {pulRestauroBuffer.textContent = ((perc * 100) | 0) + "% - " + fase;});
+            const r = await RestauraBufferInWorker(datiAudio.buffer, OpzioniRestauroBuffer[datiAudio.ID_Utente], (fase, perc) => {pulRestauroBuffer.textContent = ((perc * 100) | 0) + "% - " + strRestauroBuffer[fase];});
             console.log(r.info);
             
             AggiornaVisualizzazioneOpzioni();
@@ -4250,7 +4242,7 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
         const divTrattamentoAudio_id = ID_Opzioni + 'divTrattamentoAudio';
         const SezioneTrattamentoAudio = CreaNuoviElementi([divOpzioniVarie_id, ['div', {id: divTrattamentoAudio_id, className: "btn"}, {cursor: "auto", width: "fit-content", whiteSpace: "break-spaces"}],, ['fieldset'],, ['legend', {textContent: strTrattamentoAudio}, {fontSize: "16px"}]])[0];
 
-            const [pulRestauroBuffer, ContenitoreOpzioniRestauroBuffer] = CreaNuoviElementi([divTrattamentoAudio_id, ['div', {id: ID_Opzioni + 'pulRestauroBuffer', className: "btn btn-default", innerHTML: strRestauroBuffer, onclick: EffettuaRestauroBuffer}], ['div']]);
+            const [pulRestauroBuffer, ContenitoreOpzioniRestauroBuffer] = CreaNuoviElementi([divTrattamentoAudio_id, ['div', {className: "btn btn-default", innerHTML: strRestauroBuffer.Pulsante, onclick: EffettuaRestauroBuffer}], ['div']]);
 
             const pulRiduciRumore = CreaElemento('div', ID_Opzioni + 'pulRiduciRumore', divTrattamentoAudio_id, strRiduzioneRumore); pulRiduciRumore.className = "btn btn-default"; pulRiduciRumore.dataset.RiferimentoRegistrazione = RiferimentoRegistrazione;
             if (DatiAudioRegistrato[RiferimentoRegistrazione].Registrazione.indexOf('-trattato') == -1) {
