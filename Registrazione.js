@@ -3004,7 +3004,7 @@ function AttivaInterfaccia(Posizionamento = InizioVideoGuida) {
     FunzioneNormaleAlTimeUpdate = (ModalitaStreaming? AggiornaTimeline_Streaming : AggiornaTimeline);
     StartAudioContext(audioContext);
     Posizionati(Posizionamento);
-    setTimeout(RiabilitaSchermata, 2000);
+    setTimeout(RiabilitaSchermata, (ModalitaStreaming? 500 : 2000));
 }
 
 function AttivaScorciatoieDiTastiera() {
