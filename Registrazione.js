@@ -4286,7 +4286,6 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
                             if (Dati.Esiste) {
                                 CaricaAudio(0, {Registrazione: Dati.PercorsoCompleto}, 'arraybuffer', 
                                     (Contenuto) => {
-                                        NuovoAudioTrattato = Contenuto.slice();
                                         audioContext.decodeAudioData(Contenuto).then((buffer) => {SelezioneBufferAudio(buffer, pulsante);}).catch((err) => {console.log("Errore nuovo audio", err); pulsante.innerHTML = strRiduzioneRumore_errore; divVetro.style.display = "none";});
                                         AJAX("TrattamentoAudio_EliminaFile.php", "NomeFile=" + encodeURIComponent(nomefile), "", "", "", true);
                                         URL.revokeObjectURL(bloburl);
