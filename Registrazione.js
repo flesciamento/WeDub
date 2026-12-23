@@ -4225,8 +4225,7 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
             /* La prima volta memorizza le opzioni di default */
             if (!OpzioniRestauroBuffer[datiAudio.ID_Utente]) {
                 OpzioniRestauroBuffer[datiAudio.ID_Utente] = JSON.parse(JSON.stringify(RESTAURO_DEFAULT));
-                const FiltroPassaAlto = OpzioniRestauroBuffer[datiAudio.ID_Utente].passaAlto; FiltroPassaAlto.attivo = true; FiltroPassaAlto.f = datiAudio.parametriAudioAnalizzato.hpfFreq;
-                const Equalizzatore   = OpzioniRestauroBuffer[datiAudio.ID_Utente].eq; Equalizzatore.attivo = false; Equalizzatore.bande = datiAudio.parametriAudioAnalizzato.eqSettings;
+                const Equalizzatore = OpzioniRestauroBuffer[datiAudio.ID_Utente].eq; Equalizzatore.attivo = true; Equalizzatore.bande = datiAudio.parametriAudioAnalizzato.eqSettings;
             }
 
             await pausa(100);
