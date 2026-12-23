@@ -2337,7 +2337,7 @@ function SostituisciRegistrazione(datiAudioDaSostituire, PercorsoRegistrazione) 
             console.log("Letto contenuto file");
             audioContext.decodeAudioData(Contenuto).then(async function (BufferAudio) {
                 console.log("Decodificato in buffer audio");
-                SostituisciClipConNuovoBuffer(BufferAudio, datiAudioDaSostituire, {RicalcolaDurata: true});
+                SostituisciClipConNuovoBuffer(datiAudioDaSostituire, BufferAudio, {RicalcolaDurata: true});
             }).catch(err => console.log(err));
         }
     );
