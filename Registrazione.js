@@ -4222,7 +4222,7 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
 
             /* La prima volta memorizza le opzioni di default */
             if (!OpzioniRestauroBuffer[datiAudio.ID_Utente]) {
-                OpzioniRestauroBuffer[datiAudio.ID_Utente] = JSON.parse(JSON.stringify(RESTAURO_DEFAULT));
+                OpzioniRestauroBuffer[datiAudio.ID_Utente] = JSON.parse(strRESTAURO_DEFAULT); // facendo il parse da una stringa, garantisce che venga fatta una copia autonoma dell'oggetto
                 const FiltroPassaAlto = OpzioniRestauroBuffer[datiAudio.ID_Utente].passaAlto; FiltroPassaAlto.attivo = true; FiltroPassaAlto.f = datiAudio.parametriAudioAnalizzato.hpfFreq;
                 const Equalizzatore   = OpzioniRestauroBuffer[datiAudio.ID_Utente].eq; Equalizzatore.attivo = true; Equalizzatore.bande = datiAudio.parametriAudioAnalizzato.eqSettings;
             }
