@@ -4186,7 +4186,7 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
 
         async function EffettuaRestauroBuffer() {
             function AggiornaVisualizzazioneOpzioni() {
-                ContenitoreOpzioniRestauroBuffer.textContent = "";
+                ContenitoreOpzioniRestauroBuffer.textContent = ""; ContenitoreOpzioniRestauroBuffer.style.float = "unset";
                 const NomiOpzioni = Object.keys(OpzioniRestauroBuffer[datiAudio.ID_Utente]), totOpzioni = NomiOpzioni.length, PulsantiOpzioniRestauroBuffer = [ContenitoreOpzioniRestauroBuffer];
                 for(let I = 0; I < totOpzioni; I++) {
                     const NomeOpzione = NomiOpzioni[I], DatiOpzione = OpzioniRestauroBuffer[datiAudio.ID_Utente][NomeOpzione];
@@ -4241,7 +4241,7 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
         const divTrattamentoAudio_id = ID_Opzioni + 'divTrattamentoAudio';
         const SezioneTrattamentoAudio = CreaNuoviElementi([divOpzioniVarie_id, ['div', {id: divTrattamentoAudio_id, className: "btn"}, {cursor: "auto", width: "fit-content", whiteSpace: "break-spaces"}],, ['fieldset'],, ['legend', {textContent: strTrattamentoAudio}, {fontSize: "16px"}]])[0];
 
-            const [pulRestauroBuffer, ContenitoreOpzioniRestauroBuffer] = CreaNuoviElementi([divTrattamentoAudio_id, ['div', {className: "btn btn-default", innerHTML: strRestauroBuffer.Pulsante, onclick: EffettuaRestauroBuffer}], ['div']]);
+            const [pulRestauroBuffer, ContenitoreOpzioniRestauroBuffer] = CreaNuoviElementi([divTrattamentoAudio_id, ['div', {className: "btn btn-default", innerHTML: strRestauroBuffer.Pulsante, onclick: EffettuaRestauroBuffer}], ['div', {}, {float: "right"}]]);
 
             /*const pulRiduciRumore = CreaElemento('div', ID_Opzioni + 'pulRiduciRumore', divTrattamentoAudio_id, strRiduzioneRumore); pulRiduciRumore.className = "btn btn-default"; pulRiduciRumore.dataset.RiferimentoRegistrazione = RiferimentoRegistrazione;
             if (DatiAudioRegistrato[RiferimentoRegistrazione].Registrazione.indexOf('-trattato') == -1) {
