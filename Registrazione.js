@@ -4209,7 +4209,7 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
             pulRestauroBuffer.innerHTML = "<span class='fa fa-spin fa-spinner'></span> " + strInElaborazione;
             pulRestauroBuffer.abilita(false);
             pulRestauroBuffer.iStyle({border: "none", color: ""});
-            pulRiduciRumore.style.display = "none";
+            /* pulRiduciRumore.style.display = "none"; */
             pulSpezzaBattute.style.display = "none";
 
             /* Rimette il buffer originale se era già stata effettuata una modifica in precedenza, altrimenti lo memorizza in copia nell'apposita variabile */
