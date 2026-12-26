@@ -4230,7 +4230,7 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
             await pausa(100);
 
             /* Avvia l'elaborazione */
-            const r = await RestauraBufferInWorker(datiAudio.buffer, OpzioniRestauroBuffer[datiAudio.ID_Utente], (fase, perc) => {pulRestauroBuffer.textContent = ((perc * 100) | 0) + "% - " + strRestauroBuffer[fase];});
+            const r = await RestauraBufferInWorker(datiAudio.buffer, OpzioniRestauroBuffer[datiAudio.ID_Utente], (fase, perc) => {pulRestauroBuffer.innerHTML = ((perc * 100) | 0) + "%<br>" + strRestauroBuffer[fase];});
             console.log(r.info);
             
             AggiornaVisualizzazioneOpzioni();
@@ -4243,13 +4243,13 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
 
             const [pulRestauroBuffer, ContenitoreOpzioniRestauroBuffer] = CreaNuoviElementi([divTrattamentoAudio_id, ['div', {className: "btn btn-default", innerHTML: strRestauroBuffer.Pulsante, onclick: EffettuaRestauroBuffer}], ['div']]);
 
-            const pulRiduciRumore = CreaElemento('div', ID_Opzioni + 'pulRiduciRumore', divTrattamentoAudio_id, strRiduzioneRumore); pulRiduciRumore.className = "btn btn-default"; pulRiduciRumore.dataset.RiferimentoRegistrazione = RiferimentoRegistrazione;
+            /*const pulRiduciRumore = CreaElemento('div', ID_Opzioni + 'pulRiduciRumore', divTrattamentoAudio_id, strRiduzioneRumore); pulRiduciRumore.className = "btn btn-default"; pulRiduciRumore.dataset.RiferimentoRegistrazione = RiferimentoRegistrazione;
             if (DatiAudioRegistrato[RiferimentoRegistrazione].Registrazione.indexOf('-trattato') == -1) {
                 pulRiduciRumore.onclick = async (e) => {
                     divVetro.iStyle({display: "inline", opacity: 0});
                     const pulsante = e.currentTarget, Numero = pulsante.dataset.RiferimentoRegistrazione, da = DatiAudioRegistrato[Numero], b = da.buffer.getChannelData(0), lunghezzaBuffer = b.length, SampleRate = da.buffer.sampleRate, LimiteSecondiSogliaRumoreAttacco = RiduzioneRumore.SecondiSogliaRumoreAttacco * SampleRate, LimiteSecondiSogliaRumoreTermine = RiduzioneRumore.SecondiSogliaRumoreTermine * SampleRate;
 
-                    /* Inizializzazione interfaccia */
+                    /* Inizializzazione interfaccia *
                     StoppaAutomaticamenteAscoltoInSolo(); StoppaCicloClip();
                     pulsante.abilita(false);
                     pulsante.iStyle({border: "none", color: "black"});
@@ -4261,7 +4261,7 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
                     
                     await pausa(100);
 
-                    /* Riduce o annulla il rumore nei punti in cui non c'è il parlato (se l'opzione è attiva e se il volume della clip non è troppo alto: in quest'ultimo caso potrebbe voler dire che la clip è stata registrata ad un volume sotto soglia) */
+                    /* Riduce o annulla il rumore nei punti in cui non c'è il parlato (se l'opzione è attiva e se il volume della clip non è troppo alto: in quest'ultimo caso potrebbe voler dire che la clip è stata registrata ad un volume sotto soglia) *
                     if (RiduzioneRumore.ApplicareSogliaRumore && (GuadagnoPrincipale[Numero].gain.value < 19)) {
                         var contSogliaNonRaggiunta = LimiteSecondiSogliaRumoreTermine;
                         const sogliarumore = TrattamentoClip.AutoTaglioIniziale.SogliaDB;
@@ -4302,7 +4302,7 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
                 pulRiduciRumore.innerHTML = strRiduzioneRumore_effettuato;
                 pulRiduciRumore.iStyle({border: "none", pointerEvents: "none"});
                 pulRiduciRumore.dataset.riduzionerumoreapplicata = 1;
-            }
+            }*/
 
             CreaElemento('span', ID_Opzioni + 'spaziotrattamentoaudio', divTrattamentoAudio_id, ' ');
 
