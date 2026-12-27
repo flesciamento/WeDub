@@ -4225,6 +4225,7 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
                 const FiltroPassaAlto = datiAudio.opzioniRestauroBuffer.passaAlto; FiltroPassaAlto.attivo = true; FiltroPassaAlto.f = datiAudio.parametriAudioAnalizzato.hpfFreq;
                 const Equalizzatore   = datiAudio.opzioniRestauroBuffer.eq; Equalizzatore.attivo = true; Equalizzatore.bande = datiAudio.parametriAudioAnalizzato.eqSettings;
                 datiAudio.opzioniRestauroBuffer.saturazione = Object.assign({}, datiAudio.parametriAudioAnalizzato.saturazione.restauro);
+                datiAudio.opzioniRestauroBuffer.livello.attivo = datiAudio.opzioniRestauroBuffer.saturazione.attivo;
             }
 
             await pausa(100);
