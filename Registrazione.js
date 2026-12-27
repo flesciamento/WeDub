@@ -4186,14 +4186,13 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
 
         async function EffettuaRestauroBuffer() {
             function AggiornaVisualizzazioneOpzioni() {
-                ContenitoreOpzioniRestauroBuffer.textContent = ""; ContenitoreOpzioniRestauroBuffer.style.float = "unset";
+                ContenitoreOpzioniRestauroBuffer.textContent = ""; ContenitoreOpzioniRestauroBuffer.iStyle({float: "unset", marginBottom: "10px"});
                 const NomiOpzioni = Object.keys(OpzioniRestauroBuffer[datiAudio.ID_Utente]), totOpzioni = NomiOpzioni.length, PulsantiOpzioniRestauroBuffer = [ContenitoreOpzioniRestauroBuffer];
                 for(let I = 0; I < totOpzioni; I++) {
                     const NomeOpzione = NomiOpzioni[I], DatiOpzione = OpzioniRestauroBuffer[datiAudio.ID_Utente][NomeOpzione];
                     PulsantiOpzioniRestauroBuffer.push(['div', {className: "btn btn-sm btn-" + (DatiOpzione.attivo? "warning" : "default"), textContent: strRestauroBuffer[NomeOpzione], onclick: AttivaDisattivaOpzione}, {}, {nomeopzione: NomeOpzione}]);
                 }
                 CreaNuoviElementi(PulsantiOpzioniRestauroBuffer);
-                ContenitoreOpzioniRestauroBuffer.style.marginBottom = "10px";
             }
 
             function AttivaDisattivaOpzione(e) {
