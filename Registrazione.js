@@ -4187,16 +4187,16 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
         async function EffettuaRestauroBuffer() {
             function AggiornaVisualizzazioneOpzioni() {
                 ContenitoreOpzioniRestauroBuffer.textContent = ""; ContenitoreOpzioniRestauroBuffer.iStyle({float: "unset", marginBottom: "10px"});
-                const NomiOpzioni = Object.keys(OpzioniRestauroBuffer[datiAudio.ID_Utente]), totOpzioni = NomiOpzioni.length, PulsantiOpzioniRestauroBuffer = [ContenitoreOpzioniRestauroBuffer];
+                const NomiOpzioni = Object.keys(datiAudio.opzioniRestauroBuffer), totOpzioni = NomiOpzioni.length, PulsantiOpzioniRestauroBuffer = [ContenitoreOpzioniRestauroBuffer];
                 for(let I = 0; I < totOpzioni; I++) {
-                    const NomeOpzione = NomiOpzioni[I], DatiOpzione = OpzioniRestauroBuffer[datiAudio.ID_Utente][NomeOpzione];
+                    const NomeOpzione = NomiOpzioni[I], DatiOpzione = datiAudio.opzioniRestauroBuffer[NomeOpzione];
                     PulsantiOpzioniRestauroBuffer.push(['div', {className: "btn btn-sm btn-" + (DatiOpzione.attivo? "warning" : "default"), textContent: strRestauroBuffer[NomeOpzione], onclick: AttivaDisattivaOpzione}, {}, {nomeopzione: NomeOpzione}]);
                 }
                 CreaNuoviElementi(PulsantiOpzioniRestauroBuffer);
             }
 
             function AttivaDisattivaOpzione(e) {
-                const Opzione = e.currentTarget, NomeOpzione = Opzione.dataset.nomeopzione, DatiOpzione = OpzioniRestauroBuffer[datiAudio.ID_Utente][NomeOpzione];
+                const Opzione = e.currentTarget, NomeOpzione = Opzione.dataset.nomeopzione, DatiOpzione = datiAudio.opzioniRestauroBuffer[NomeOpzione];
                 CreaNuoviElementi([ContenitoreOpzioniRestauroBuffer, ['style', {textContent: "#" + divTrattamentoAudio_id + " * {color: grey;}"}]]);
                 DatiOpzione.attivo = !DatiOpzione.attivo;
                 const span = document.createElement('span'); span.className = "fa fa-spin fa-spinner"; Opzione.insertAdjacentElement('afterbegin', span);
@@ -4220,16 +4220,17 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
             if (!datiAudio.parametriAudioAnalizzato) {pulRestauroBuffer.innerHTML = "<span class='fa fa-search fa-beat-fade'></span> " + strRestauroBuffer.AnalisiParlato; await AnalizzaParlato(RiferimentoRegistrazione);}
 
             /* La prima volta memorizza le opzioni di default */
-            if (!OpzioniRestauroBuffer[datiAudio.ID_Utente]) {
-                OpzioniRestauroBuffer[datiAudio.ID_Utente] = JSON.parse(strRESTAURO_DEFAULT); // facendo il parse da una stringa, garantisce che venga fatta una copia autonoma dell'oggetto
-                const FiltroPassaAlto = OpzioniRestauroBuffer[datiAudio.ID_Utente].passaAlto; FiltroPassaAlto.attivo = true; FiltroPassaAlto.f = datiAudio.parametriAudioAnalizzato.hpfFreq;
-                const Equalizzatore   = OpzioniRestauroBuffer[datiAudio.ID_Utente].eq; Equalizzatore.attivo = true; Equalizzatore.bande = datiAudio.parametriAudioAnalizzato.eqSettings;
+            if (!datiAudio.opzioniRestauroBuffer) {
+                datiAudio.opzioniRestauroBuffer = JSON.parse(strRESTAURO_DEFAULT); // facendo il parse dalla stringa, garantisce che venga fatta una copia autonoma dell'oggetto
+                const FiltroPassaAlto = datiAudio.opzioniRestauroBuffer.passaAlto; FiltroPassaAlto.attivo = true; FiltroPassaAlto.f = datiAudio.parametriAudioAnalizzato.hpfFreq;
+                const Equalizzatore   = datiAudio.opzioniRestauroBuffer.eq; Equalizzatore.attivo = true; Equalizzatore.bande = datiAudio.parametriAudioAnalizzato.eqSettings;
+                datiAudio.opzioniRestauroBuffer.saturazione = Object.assign({}, datiAudio.parametriAudioAnalizzato.saturazione.restauro);
             }
 
             await pausa(100);
 
             /* Avvia l'elaborazione */
-            const r = await RestauraBufferInWorker(datiAudio.buffer, OpzioniRestauroBuffer[datiAudio.ID_Utente], (fase, perc) => {pulRestauroBuffer.innerHTML = ((perc * 100) | 0) + "%<br>" + strRestauroBuffer[fase];});
+            const r = await RestauraBufferInWorker(datiAudio.buffer, datiAudio.opzioniRestauroBuffer, (fase, perc) => {pulRestauroBuffer.innerHTML = ((perc * 100) | 0) + "%<br>" + strRestauroBuffer[fase];});
             console.log(r.info);
             
             AggiornaVisualizzazioneOpzioni();
