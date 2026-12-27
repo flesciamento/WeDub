@@ -2516,6 +2516,12 @@ function SpostaMinutaggioRegistrazione(Numero, NuovaPartenzaRegistrazione) {
 }
 
 /*** Gestione del guadagno della clip ***/
+function CambioAutomaticoVolumeClipSelezionate(Volume) {
+    const slide = document.getElementById('OpzioniClipTabellaOpzioniRigaVolumeSlide');
+    slide.value = Volume;
+    evslide_CambiaVolumeClip({currentTarget: slide});
+}
+
 function evslide_CambiaVolumeClip(e) {
     const Volume = Number(e.currentTarget.value);
     document.getElementById('OpzioniClipTabellaOpzioniRigaVolumeCasella').value = (Volume * 100) | 0;
@@ -4229,6 +4235,7 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
                 datiAudio.opzioniRestauroBuffer.denoise.attivo = datiAudio.parametriAudioAnalizzato.denoise;
                 datiAudio.opzioniRestauroBuffer.brillantezza.attivo = datiAudio.parametriAudioAnalizzato.brillantezza;
                 datiAudio.opzioniRestauroBuffer.livello.attivo = datiAudio.opzioniRestauroBuffer.saturazione.attivo || datiAudio.parametriAudioAnalizzato.livello;
+                if (datiAudio.opzioniRestauroBuffer.livello.attivo && GuadagnoPrincipale[datiAudio.numero].gain.value > 1) {CambioAutomaticoVolumeClipSelezionate(1);}
             }
 
             await pausa(100);
