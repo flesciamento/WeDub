@@ -4221,11 +4221,15 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
 
             /* La prima volta memorizza le opzioni di default */
             if (!datiAudio.opzioniRestauroBuffer) {
-                datiAudio.opzioniRestauroBuffer = JSON.parse(strRESTAURO_DEFAULT); // facendo il parse dalla stringa, garantisce che venga fatta una copia autonoma dell'oggetto
+                datiAudio.opzioniRestauroBuffer = JSON.parse(strRESTAURO_DEFAULT); // facendo il parsing dalla stringa, garantisce che venga fatta una copia autonoma dell'oggetto
                 const FiltroPassaAlto = datiAudio.opzioniRestauroBuffer.passaAlto; FiltroPassaAlto.attivo = true; FiltroPassaAlto.f = datiAudio.parametriAudioAnalizzato.hpfFreq;
                 const Equalizzatore   = datiAudio.opzioniRestauroBuffer.eq; Equalizzatore.attivo = true; Equalizzatore.bande = datiAudio.parametriAudioAnalizzato.eqSettings;
                 datiAudio.opzioniRestauroBuffer.saturazione = Object.assign({}, datiAudio.parametriAudioAnalizzato.saturazione.restauro);
-                datiAudio.opzioniRestauroBuffer.livello.attivo = datiAudio.opzioniRestauroBuffer.saturazione.attivo;
+                datiAudio.opzioniRestauroBuffer.click.attivo = (datiAudio.parametriAudioAnalizzato.click > 0);
+                datiAudio.opzioniRestauroBuffer.ronzio.attivo = datiAudio.parametriAudioAnalizzato.ronzio;
+                datiAudio.opzioniRestauroBuffer.denoise.attivo = datiAudio.parametriAudioAnalizzato.denoise;
+                datiAudio.opzioniRestauroBuffer.brillantezza.attivo = datiAudio.parametriAudioAnalizzato.brillantezza;
+                datiAudio.opzioniRestauroBuffer.livello.attivo = datiAudio.opzioniRestauroBuffer.saturazione.attivo || datiAudio.parametriAudioAnalizzato.livello;
             }
 
             await pausa(100);
