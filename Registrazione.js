@@ -4223,7 +4223,7 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
             await pausa(100);
 
             /* Acquisisce le proprietà dell'audio */
-            if (!datiAudio.parametriAudioAnalizzato) {pulRestauroBuffer.innerHTML = "<span class='fa fa-search fa-beat-fade'></span> " + strRestauroBuffer.AnalisiParlato; await AnalizzaParlato(RiferimentoRegistrazione);}
+            if (!datiAudio.parametriAudioAnalizzato) {pulRestauroBuffer.innerHTML = "<span class='fa fa-search fa-beat-fade'></span> " + strRestauroBuffer.AnalisiParlato; await AnalizzaParlatoInWorker(RiferimentoRegistrazione);}
 
             /* La prima volta memorizza le opzioni di default */
             if (!datiAudio.opzioniRestauroBuffer) {
