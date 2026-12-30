@@ -4233,7 +4233,7 @@ function CreaFinestraOpzioniClip(RiferimentoRegistrazione) {
                 datiAudio.opzioniRestauroBuffer.saturazione = Object.assign({}, datiAudio.parametriAudioAnalizzato.saturazione.restauro);
                 datiAudio.opzioniRestauroBuffer.ronzio.attivo = datiAudio.parametriAudioAnalizzato.ronzio;
                 datiAudio.opzioniRestauroBuffer.denoise.attivo = datiAudio.parametriAudioAnalizzato.denoise;
-                datiAudio.opzioniRestauroBuffer.dereverb.attivo = datiAudio.parametriAudioAnalizzato.dereverb.consigliato;
+                const RiduciRiverbero = datiAudio.opzioniRestauroBuffer.dereverb; RiduciRiverbero.attivo = datiAudio.parametriAudioAnalizzato.dereverb.consigliato; RiduciRiverbero.forte = datiAudio.parametriAudioAnalizzato.dereverb.forte;
                 datiAudio.opzioniRestauroBuffer.brillantezza.attivo = datiAudio.parametriAudioAnalizzato.brillantezza;
                 datiAudio.opzioniRestauroBuffer.livello.attivo = datiAudio.opzioniRestauroBuffer.saturazione.attivo || datiAudio.parametriAudioAnalizzato.livello;
                 if (datiAudio.opzioniRestauroBuffer.livello.attivo && GuadagnoPrincipale[datiAudio.numero].gain.value > 1) {CambioAutomaticoVolumeClipSelezionate(1);}
